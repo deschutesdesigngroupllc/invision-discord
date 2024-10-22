@@ -22,6 +22,7 @@ tests/*.cache
 logs
 
 # Ignore our dependencies
+node_modules
 vendor
 invision
 
