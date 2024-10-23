@@ -6,6 +6,7 @@ use Illuminate\Http\Client\ConnectionException;
 use IPS\calendar\Event;
 use IPS\Content as ContentClass;
 use IPS\Content\Reaction;
+use IPS\Db;
 use IPS\discord\Action;
 use IPS\discord\Api\Guild;
 use IPS\discord\Discord;
@@ -78,17 +79,17 @@ class Member extends MemberListenerType
             return;
         }
 
-        $groups = null;
-        if (array_key_exists('member_group_id', $changes) || array_key_exists('mgroup_others', $changes)) {
-            $groupIdCollection = collect(explode(',', data_get($changes, 'member_group_id')))->filter();
-            $groupIdsCollection = collect(explode(',', data_get($changes, 'mgroup_others')))->filter();
-            $groups = $groupIdCollection->merge($groupIdsCollection)->filter()->unique();
+        $select = collect(Db::i()->select(['member_group_id', 'mgroup_others'], MemberClass::$databaseTable, ['member_id=?', $member->member_id]))->filter()->first();
+        $groups = collect(data_get($select, 'member_group_id'));
+
+        if ($others = data_get($select, 'mgroup_others')) {
+            $groups = $groups->merge(collect(explode(',', $others)));
         }
 
         match (true) {
             ! is_null($groups) => Action::sync(
                 member: $member,
-                groupsIds: $groups->toArray()
+                groupsIds: $groups->filter()->unique()->toArray()
             ),
             array_key_exists('name', $changes) => Action::sync(
                 member: $member,
