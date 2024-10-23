@@ -54,6 +54,7 @@ class Discord extends Block
                 'remove' => $currentlyInServer,
                 'approve' => filled($invite),
                 'deny' => filled($invite),
-            ]);
+            ]
+        );
     }
 }

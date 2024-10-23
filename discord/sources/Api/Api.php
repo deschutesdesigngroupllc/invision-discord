@@ -156,7 +156,7 @@ class Api
 
     private function link(Member $member): ?array
     {
-        $discord = new Discord();
+        $discord = new Discord;
 
         $handler = $discord->handler();
 

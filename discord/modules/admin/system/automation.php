@@ -39,7 +39,7 @@ class automation extends Controller
 
     protected function manage(): void
     {
-        $form = new Form();
+        $form = new Form;
 
         $form->addHeader('discord_automation_sync');
         $form->add(new Form\YesNo('discord_automation_sync_nicknames', Settings::i()->discord_automation_sync_nicknames ?: true, true));

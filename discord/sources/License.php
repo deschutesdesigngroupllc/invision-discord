@@ -96,7 +96,7 @@ class License extends Singleton
 
     private function factory()
     {
-        $factory = new Factory();
+        $factory = new Factory;
 
         return $factory
             ->withToken(License::$accessToken)

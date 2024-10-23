@@ -117,7 +117,7 @@ class invite extends Controller
             throw new DiscordException('You already have a pending request.');
         }
 
-        $request = new InviteRequest();
+        $request = new InviteRequest;
         $request->member_id = $this->member->member_id;
         $request->code = $this->code;
         $request->submitted_at = DateTime::create()->getTimestamp();

@@ -1,8 +1,11 @@
 {
+    "require": {
+        "php": "^8.2"
+    },
     "require-dev": {
         "laravel/pint": "^1.13"
     },
     "scripts": {
-        "lint": "./vendor/bin/pint src"
+        "lint": "./vendor/bin/pint discord"
     }
 }

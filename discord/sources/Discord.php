@@ -34,7 +34,7 @@ class Discord extends Singleton
      */
     public static function getGuilds(): mixed
     {
-        $api = new Api();
+        $api = new Api;
         $response = $api->asBot()->request(
             url: 'users/@me/guilds'
         );

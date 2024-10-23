@@ -27,15 +27,9 @@ if (! defined('\IPS\SUITE_UNIQUE_KEY')) {
 
 class Member extends MemberListenerType
 {
-    public function onCreateAccount(MemberClass $member): void
-    {
+    public function onCreateAccount(MemberClass $member): void {}
 
-    }
-
-    public function onValidate(MemberClass $member): void
-    {
-
-    }
+    public function onValidate(MemberClass $member): void {}
 
     /**
      * @throws Throwable
@@ -58,10 +52,7 @@ class Member extends MemberListenerType
         }
     }
 
-    public function onLogout(MemberClass $member, Url $returnUrl): void
-    {
-
-    }
+    public function onLogout(MemberClass $member, Url $returnUrl): void {}
 
     /**
      * @throws Throwable
@@ -118,15 +109,9 @@ class Member extends MemberListenerType
         Action::remove($member);
     }
 
-    public function onUnSetAsSpammer(MemberClass $member): void
-    {
+    public function onUnSetAsSpammer(MemberClass $member): void {}
 
-    }
-
-    public function onMerge(MemberClass $member, MemberClass $member2): void
-    {
-
-    }
+    public function onMerge(MemberClass $member, MemberClass $member2): void {}
 
     /**
      * @throws Throwable
@@ -147,48 +132,21 @@ class Member extends MemberListenerType
         Action::remove($member);
     }
 
-    public function onEmailChange(MemberClass $member, string $new, string $old): void
-    {
+    public function onEmailChange(MemberClass $member, string $new, string $old): void {}
 
-    }
+    public function onPassChange(MemberClass $member, string $new): void {}
 
-    public function onPassChange(MemberClass $member, string $new): void
-    {
+    public function onJoinClub(MemberClass $member, Club $club): void {}
 
-    }
+    public function onLeaveClub(MemberClass $member, Club $club): void {}
 
-    public function onJoinClub(MemberClass $member, Club $club): void
-    {
+    public function onEventRsvp(MemberClass $member, Event $event, int $response): void {}
 
-    }
+    public function onReact(MemberClass $member, ContentClass $content, Reaction $reaction): void {}
 
-    public function onLeaveClub(MemberClass $member, Club $club): void
-    {
+    public function onUnreact(MemberClass $member, ContentClass $content): void {}
 
-    }
+    public function onFollow(MemberClass $member, object $object, bool $isAnonymous): void {}
 
-    public function onEventRsvp(MemberClass $member, Event $event, int $response): void
-    {
-
-    }
-
-    public function onReact(MemberClass $member, ContentClass $content, Reaction $reaction): void
-    {
-
-    }
-
-    public function onUnreact(MemberClass $member, ContentClass $content): void
-    {
-
-    }
-
-    public function onFollow(MemberClass $member, object $object, bool $isAnonymous): void
-    {
-
-    }
-
-    public function onUnfollow(MemberClass $member, object $object): void
-    {
-
-    }
+    public function onUnfollow(MemberClass $member, object $object): void {}
 }

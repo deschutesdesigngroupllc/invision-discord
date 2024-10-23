@@ -18,7 +18,7 @@ class Guild extends Api
     {
         $gid = $id ?? Settings::i()->discord_server;
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->asBot()->request(
             url: "guilds/$gid",
@@ -40,7 +40,7 @@ class Guild extends Api
     {
         $gid = $id ?? Settings::i()->discord_server;
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->asBot()->request(
             url: "guilds/$gid/roles"
@@ -63,7 +63,7 @@ class Guild extends Api
     {
         $gid = $id ?? Settings::i()->discord_server;
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->asBot()->request(
             url: "guilds/$gid/members",
@@ -86,7 +86,7 @@ class Guild extends Api
         $gid = $id ?? Settings::i()->discord_server;
         $mid = Utils::resolveMemberId($member);
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->asBot()->request(
             url: "guilds/$gid/members/$mid"
@@ -108,7 +108,7 @@ class Guild extends Api
         $gid = $id ?? Settings::i()->discord_server;
         $mid = Utils::resolveMemberId($member);
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->withMember($member)->asBot()->request(
             url: "guilds/$gid/members/$mid",
@@ -133,7 +133,7 @@ class Guild extends Api
         $gid = $id ?? Settings::i()->discord_server;
         $mid = Utils::resolveMemberId($member);
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->asBot()->request(
             url: "guilds/$gid/members/$mid",
@@ -157,7 +157,7 @@ class Guild extends Api
         $gid = $id ?? Settings::i()->discord_server;
         $mid = Utils::resolveMemberId($member);
 
-        $api = new Api();
+        $api = new Api;
 
         $response = $api->asBot()->request(
             url: "guilds/$gid/members/$mid",

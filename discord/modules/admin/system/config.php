@@ -101,7 +101,7 @@ class config extends Controller
                 ]));
                 $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?: null, true, [], function ($botToken) {
                     try {
-                        $api = new Api();
+                        $api = new Api;
                         $api->asBot($botToken)->request(
                             url: 'oauth2/applications/@me',
                             alwaysThrow: true

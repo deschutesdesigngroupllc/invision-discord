@@ -105,7 +105,7 @@ class Invite extends Model implements Permissions
             'unlimitedLang' => 'never',
             'min' => DateTime::create(),
         ], function ($value) {
-            if ($value instanceof DateTime && $value < new DateTime()) {
+            if ($value instanceof DateTime && $value < new DateTime) {
                 throw new DomainException('discord_invites_expiration_past');
             }
         }));
