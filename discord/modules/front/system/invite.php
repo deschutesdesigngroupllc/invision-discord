@@ -80,6 +80,7 @@ class invite extends Controller
             $alreadyRequested = filled(InviteRequest::loadByOwner($this->member));
         }
 
+        Output::i()->title = Member::loggedIn()->language()->addToStack('frontnavigation_discord');
         Output::i()->output = Theme::i()->getTemplate('system', 'discord', 'front')->processInvite(
             approvalRequired: $approvalRequired,
             alreadyRequested: $alreadyRequested,

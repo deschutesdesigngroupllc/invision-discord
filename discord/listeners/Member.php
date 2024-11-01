@@ -43,7 +43,7 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::LOGIN->value, $events)) {
+        if (! in_array(MemberListenerEvent::LOGIN->value ?? [], $events)) {
             return;
         }
 

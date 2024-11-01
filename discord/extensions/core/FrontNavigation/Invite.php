@@ -49,11 +49,11 @@ class Invite extends FrontNavigationAbstract
      */
     public function canAccessContent(): bool
     {
-        try {
-            BaseInvite::load($this->defaultCode, 'code');
-        } catch (\Exception $e) {
-            return false;
-        }
+        //        try {
+        //            BaseInvite::load($this->defaultCode, 'code');
+        //        } catch (\Exception $e) {
+        //            return false;
+        //        }
 
         return Discord::enabled() && $this->defaultCode;
     }

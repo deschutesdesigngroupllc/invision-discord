@@ -184,7 +184,7 @@ class config extends Controller
 
                 return $form;
             },
-        ], Url::internal(''));
+        ], Url::internal('app=discord&modules=system&controller=config'));
 
         Output::i()->sidebar['actions']['clear'] = [
             'primary' => false,
