@@ -1,6 +1,0 @@
-{
-  "require": {
-    "illuminate/support": "^11.28",
-    "illuminate/http": "^11.28"
-  }
-}
