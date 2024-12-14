@@ -5,10 +5,12 @@ namespace IPS\discord\extensions\core\FrontNavigation;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\core\FrontNavigation\FrontNavigationAbstract;
 use IPS\discord\Discord;
+use IPS\discord\Invite as InviteModel;
 use IPS\Dispatcher;
 use IPS\Http\Url;
 use IPS\Member as MemberClass;
 use IPS\Settings;
+use OutOfRangeException;
 
 use function defined;
 
@@ -21,13 +23,17 @@ class Invite extends FrontNavigationAbstract
 {
     public string $defaultIcon = 'discord';
 
-    protected ?string $defaultCode = null;
+    protected ?InviteModel $invite = null;
 
     public function __construct(array $configuration, int $id, ?string $permissions, string $menuTypes, ?array $icon, ?int $parent = 0)
     {
         parent::__construct($configuration, $id, $permissions, $menuTypes, $icon, $parent);
 
-        $this->defaultCode = Settings::i()->discord_default_invite_code;
+        try {
+            $this->invite = InviteModel::load(Settings::i()->discord_default_invite_code, 'discord_invites_code');
+        } catch (OutOfRangeException) {
+            $this->invite = null;
+        }
     }
 
     public static function typeTitle(): string
@@ -48,7 +54,7 @@ class Invite extends FrontNavigationAbstract
      */
     public function canAccessContent(): bool
     {
-        return Discord::enabled() && $this->defaultCode;
+        return Discord::enabled() && filled($this->invite);
     }
 
     public function title(): string
@@ -58,9 +64,11 @@ class Invite extends FrontNavigationAbstract
 
     public function link(): Url
     {
-        return Url::internal('app=discord&module=system&controller=invite')->setQueryString([
-            'code' => $this->defaultCode,
-        ]);
+        if (blank($this->invite)) {
+            return Url::internal('');
+        }
+
+        return $this->invite->url();
     }
 
     public function active(): bool

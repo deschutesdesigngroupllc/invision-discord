@@ -90,14 +90,8 @@ class invite extends Controller
             expiration: $expiration,
             totalMembers: data_get($guild, 'approximate_member_count'),
             onlineMembers: data_get($guild, 'approximate_presence_count'),
-            requestApprovalUrl: Url::internal('app=discord&module=system&controller=invite')->setQueryString([
-                'do' => 'request',
-                'code' => $this->code,
-            ])->csrf(),
-            acceptUrl: Url::internal('app=discord&module=system&controller=invite')->setQueryString([
-                'do' => 'accept',
-                'code' => $this->code,
-            ])->csrf(),
+            requestApprovalUrl: Url::internal("app=discord&module=system&controller=invite&do=request&code={$this->invite->id}", 'front', 'discord_invite_request', Url\Friendly::seoTitle($this->invite->code))->csrf(),
+            acceptUrl: Url::internal("app=discord&module=system&controller=invite&do=accept&code={$this->invite->id}", 'front', 'discord_invite_accept', Url\Friendly::seoTitle($this->invite->code))->csrf(),
             cancelUrl: Url::internal('')
         );
     }
@@ -120,7 +114,7 @@ class invite extends Controller
 
         $request = new InviteRequest;
         $request->member_id = $this->member->member_id;
-        $request->code = $this->code;
+        $request->code = $this->invite->code;
         $request->submitted_at = DateTime::create()->getTimestamp();
         $request->save();
 
@@ -167,12 +161,12 @@ class invite extends Controller
             throw new DiscordException('You must be logged in to access this page.');
         }
 
-        if (! $this->code = IpsRequest::i()->code) {
+        if (! $id = IpsRequest::i()->code) {
             throw new DiscordException('No invite code provided.');
         }
 
         try {
-            $this->invite = InviteModel::load($this->code, 'discord_invites_code');
+            $this->invite = InviteModel::load($id);
         } catch (UnderflowException $e) {
             throw new DiscordException('The invite code provided is not valid.');
         }
