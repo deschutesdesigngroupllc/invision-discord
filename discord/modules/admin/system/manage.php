@@ -3,6 +3,7 @@
 namespace IPS\discord\modules\admin\system;
 
 use Illuminate\Http\Client\ConnectionException;
+use IPS\Api\Exception;
 use IPS\discord\Action;
 use IPS\discord\Discord;
 use IPS\discord\Exceptions\DiscordException;
@@ -26,15 +27,15 @@ class manage extends Controller
     public static bool $csrfProtected = true;
 
     /**
-     * @throws DiscordException
      * @throws ConnectionException
+     * @throws Exception
      */
     public function execute(): void
     {
         Dispatcher::i()->checkAcpPermission('manage_manage');
 
         if (! Discord::enabled()) {
-            throw new DiscordException('Discord not enabled. Please configure Discord first before managing members.');
+            Output::i()->error('Discord not enabled. Please configure Discord first before managing members.', 403);
         }
 
         parent::execute();

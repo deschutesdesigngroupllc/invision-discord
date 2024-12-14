@@ -119,7 +119,6 @@ $lang = [
     'block_Discord' => 'Discord',
     'block_Discord_desc' => 'Add your Discord server widget.',
     'discord_width_theme' => 'Theme',
-    'discord_width_width' => 'Width',
     'discord_width_height' => 'Height',
 
     'frontnavigation_discord' => 'Discord Invite',

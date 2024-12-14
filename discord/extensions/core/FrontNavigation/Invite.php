@@ -5,7 +5,6 @@ namespace IPS\discord\extensions\core\FrontNavigation;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\core\FrontNavigation\FrontNavigationAbstract;
 use IPS\discord\Discord;
-use IPS\discord\Invite as BaseInvite;
 use IPS\Dispatcher;
 use IPS\Http\Url;
 use IPS\Member as MemberClass;
@@ -49,12 +48,6 @@ class Invite extends FrontNavigationAbstract
      */
     public function canAccessContent(): bool
     {
-        //        try {
-        //            BaseInvite::load($this->defaultCode, 'code');
-        //        } catch (\Exception $e) {
-        //            return false;
-        //        }
-
         return Discord::enabled() && $this->defaultCode;
     }
 

@@ -121,28 +121,34 @@
     {{if $expiration}}
     <div class="i-font-weight_700">$expiration</div>
     {{endif}}
-    {{if $approvalRequired }}
-        {{if $alreadyRequested }}
-            <div class="i-font-weight_400">You Have Already Requested To Join</div>
+    {{if $discordLoginRequired}}
+        <div class="i-font-weight_bold i-color_negative">Please Login To {setting="board_name"} Using {lang="__app_discord"} Before Joining</div>
+    {{else}}
+        {{if $approvalRequired }}
+            {{if $alreadyRequested }}
+                <div class="i-font-weight_400">You Have Already Requested To Join</div>
+            {{else}}
+                <form action="$requestApprovalUrl" method="post">
+                    <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
+                        <a href="$cancelUrl">Cancel</a>
+                        <button type="submit" class="ipsButton ipsButton--primary">Request Approval</button>
+                    </div>
+                </form>
+            {{endif}}
         {{else}}
-            <form action="$requestApprovalUrl" method="post">
+            <form action="$acceptUrl" method="post">
                 <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
                     <a href="$cancelUrl">Cancel</a>
-                    <button type="submit" class="ipsButton ipsButton--primary">Request Approval</button>
+                    <button type="submit" class="ipsButton ipsButton--primary">Accept Invite</button>
                 </div>
             </form>
         {{endif}}
-    {{else}}
-        <form action="$acceptUrl" method="post">
-            <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
-                <a href="$cancelUrl">Cancel</a>
-                <button type="submit" class="ipsButton ipsButton--primary">Accept Invite</button>
-            </div>
-        </form>
     {{endif}}
 </div>
 ]]></template>
- <template template_group="system" template_name="widget" template_data="$url, $width = '350', $height = '500'" template_location="front" template_app="discord"><![CDATA[
-
-<iframe src="$url" width="$width" height="$height" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>]]></template>
+ <template template_group="widgets" template_name="discord" template_data="$url, $height = '500'" template_location="front" template_app="discord"><![CDATA[
+<div class="ipsWidget__content i-overflow_hidden" style="height: {$height}px;">
+    <iframe style="border-radius: var(--i-widget--bo-ra)" src="$url" width="100%" height="100%" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
+</div>
+]]></template>
 </theme>

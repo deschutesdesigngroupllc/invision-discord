@@ -3,6 +3,7 @@
 namespace IPS\discord\modules\admin\system;
 
 use Illuminate\Http\Client\ConnectionException;
+use IPS\Api\Exception;
 use IPS\discord\Discord;
 use IPS\discord\Enums\MemberListenerEvent;
 use IPS\discord\Exceptions\DiscordException;
@@ -25,13 +26,14 @@ class automation extends Controller
     /**
      * @throws DiscordException
      * @throws ConnectionException
+     * @throws Exception
      */
     public function execute(): void
     {
         Dispatcher::i()->checkAcpPermission('automation_manage');
 
         if (! Discord::enabled()) {
-            throw new DiscordException('Discord not enabled. Please configure Discord first before managing invites.');
+            Output::i()->error('Discord not enabled. Please configure Discord first before managing automation settings.', 403);
         }
 
         parent::execute();

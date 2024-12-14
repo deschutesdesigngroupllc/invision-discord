@@ -18,23 +18,27 @@
     {{if $expiration}}
     <div class="i-font-weight_700">$expiration</div>
     {{endif}}
-    {{if $approvalRequired }}
-        {{if $alreadyRequested }}
-            <div class="i-font-weight_400">You Have Already Requested To Join</div>
+    {{if $discordLoginRequired}}
+        <div class="i-font-weight_bold i-color_negative">Please Login To {setting="board_name"} Using {lang="__app_discord"} Before Joining</div>
+    {{else}}
+        {{if $approvalRequired }}
+            {{if $alreadyRequested }}
+                <div class="i-font-weight_400">You Have Already Requested To Join</div>
+            {{else}}
+                <form action="$requestApprovalUrl" method="post">
+                    <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
+                        <a href="$cancelUrl">Cancel</a>
+                        <button type="submit" class="ipsButton ipsButton--primary">Request Approval</button>
+                    </div>
+                </form>
+            {{endif}}
         {{else}}
-            <form action="$requestApprovalUrl" method="post">
+            <form action="$acceptUrl" method="post">
                 <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
                     <a href="$cancelUrl">Cancel</a>
-                    <button type="submit" class="ipsButton ipsButton--primary">Request Approval</button>
+                    <button type="submit" class="ipsButton ipsButton--primary">Accept Invite</button>
                 </div>
             </form>
         {{endif}}
-    {{else}}
-        <form action="$acceptUrl" method="post">
-            <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
-                <a href="$cancelUrl">Cancel</a>
-                <button type="submit" class="ipsButton ipsButton--primary">Accept Invite</button>
-            </div>
-        </form>
     {{endif}}
 </div>
