@@ -5,11 +5,10 @@ namespace IPS\discord;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\discord\Api\Guild;
 use IPS\Member;
-use IPS\Patterns\Singleton;
 use IPS\Settings;
 use Throwable;
 
-class Action extends Singleton
+class Action
 {
     /**
      * @throws Throwable

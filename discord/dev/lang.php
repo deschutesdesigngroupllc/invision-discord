@@ -136,4 +136,7 @@ $lang = [
     'discord_error_invite_code_permission' => 'You do not have permission to use this invite code.',
     'discord_error_already_member' => 'You are already a member of our server.',
     'discord_error_already_requested' => 'You have already requested to join the server.',
+
+    'discord_handler_name_field' => 'Name Field',
+    'discord_handler_name_field_desc' => 'Select which field from Discord to use as the member\'s Invision Community name.',
 ];

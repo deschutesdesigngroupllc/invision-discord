@@ -1,103 +1,81 @@
 <ips:template parameters="$member, $actions = [], $invite = null, $roles = null, $status = false, $nick = null, $id = null"/>
 
-<div class='acpMemberView_info ipsBox'>
+<div class='ipsBox'>
     <h2 class="ipsBox__header">
         <i class="fa-brands fa-discord ipsBox__header-icon" aria-hidden="true"></i>
         Discord
     </h2>
-    <ul class="ipsData ipsData--table ipsData--notification-options cMemberNotifications">
-        {{if $status}}
-            <li class="ipsData__item">
-                <div class="ipsData__main">
-                    <h3 class="ipsData__title">
-                        User ID
-                    </h3>
-                    <div class="ipsData__meta">
-                        $id
-                    </div>
-                </div>
+    <div class="ipsBox__content">
+        <ul class="ipsList ipsList--border ipsList--label-value">
+            {{if $status}}
+                <li>
+                    <span class="ipsList__label">User ID</span>
+                    <span class="ipsList__value">$id</span>
+                </li>
+                <li>
+                    <span class="ipsList__label">Nickname</span>
+                    <span class="ipsList__value">$nick</span>
+                </li>
+                <li>
+                    <span class="ipsList__label">Current Roles</span>
+                    <span class="ipsList__value">$roles</span>
+                </li>
+            {{endif}}
+            <li>
+                <span class="ipsList__label">Status</span>
+                <span class="ipsList__value">{{if $status}}In Server{{else}}Not In Server{{endif}}</span>
             </li>
-            <li class="ipsData__item">
-                <div class="ipsData__main">
-                    <h3 class="ipsData__title">
-                        Nickname
-                    </h3>
-                    <div class="ipsData__meta">
-                        $nick
-                    </div>
-                </div>
-            </li>
-            <li class="ipsData__item">
-                <div class="ipsData__main">
-                    <h3 class="ipsData__title">
-                        Current Roles
-                    </h3>
-                    <div class="ipsData__meta">
-                        $roles
-                    </div>
-                </div>
-            </li>
-        {{endif}}
-        <li class="ipsData__item">
-            <div class="ipsData__main">
-                <h3 class="ipsData__title">
-                    Status
-                </h3>
-                <div class="ipsData__meta">
-                    {{if $status}}In Server{{else}}Not In Server{{endif}}
-                </div>
-            </div>
-        </li>
-    </ul>
-    <div class="i-padding_3 i-padding-top_0">
-        <a href="#memberDiscord_menu" data-ipsmenu="" id="memberDiscord" class="ipsButton ipsButton--primary ipsButton--large ipsButton--wide">Account Actions <i class="fa-solid fa-caret-down"></i></a>
-        <div id="memberDiscord_menu" class="ipsMenu ipsMenu_normal ipsHide">
-            <ul>
-                {{if isset($actions['sync']) && $actions['sync'] === true }}
+        </ul>
+        <div class="i-padding_3 i-padding-top_1">
+            <a href="#memberDiscord_menu" data-ipsmenu="" id="memberDiscord" class="ipsButton ipsButton--primary ipsButton--large ipsButton--wide">Account Actions <i class="fa-solid fa-caret-down"></i></a>
+            <div id="memberDiscord_menu" class="ipsMenu ipsMenu_normal ipsHide">
+                <ul>
+                    {{if isset($actions['sync']) && $actions['sync'] === true }}
                     <li class="ipsMenu_item ">
                         <a href="{url='app=discord&module=system&controller=manage&do=sync&id={$member->member_id}'}">
                             <i class="fa-solid fa-arrows-rotate"></i>
                             <span data-role="title">Synchronize Accounts</span>
                         </a>
                     </li>
-                {{endif}}
+                    {{endif}}
 
-                {{if isset($actions['add']) && $actions['add'] === true }}
+                    {{if isset($actions['add']) && $actions['add'] === true }}
                     <li class="ipsMenu_item ">
                         <a href="{url='app=discord&module=system&controller=manage&do=add&id={$member->member_id}'}">
                             <i class="fa-solid fa-user-plus"></i>
                             <span data-role="title">Add Member To Server</span>
                         </a>
                     </li>
-                {{endif}}
+                    {{endif}}
 
-                {{if isset($actions['remove']) && $actions['remove'] === true }}
+                    {{if isset($actions['remove']) && $actions['remove'] === true }}
                     <li class="ipsMenu_item ">
                         <a href="{url='app=discord&module=system&controller=manage&do=remove&id={$member->member_id}'}">
                             <i class="fa-solid fa-user-minus"></i>
                             <span data-role="title">Remove Member From Server</span>
                         </a>
                     </li>
-                {{endif}}
+                    {{endif}}
 
-                {{if isset($actions['approve']) && $actions['approve'] === true && isset($invite)}}
+                    {{if isset($actions['approve']) && $actions['approve'] === true && isset($invite)}}
                     <li class="ipsMenu_item ">
                         <a href="{url='app=discord&module=system&controller=requests&do=approve&id={$invite}'}">
                             <i class="fa-solid fa-thumbs-up"></i>
                             <span data-role="title">Approve Invite Request</span>
                         </a>
                     </li>
-                {{endif}}
+                    {{endif}}
 
-                {{if isset($actions['deny']) && $actions['deny'] === true && isset($invite)}}
+                    {{if isset($actions['deny']) && $actions['deny'] === true && isset($invite)}}
                     <li class="ipsMenu_item ">
                         <a href="{url='app=discord&module=system&controller=requests&do=deny&id={$invite}'}">
                             <i class="fa-solid fa-thumbs-down"></i>
                             <span data-role="title">Deny Invite Request</span>
                         </a>
                     </li>
-                {{endif}}
-            </ul>
+                    {{endif}}
+                </ul>
+            </div>
         </div>
     </div>
 </div>

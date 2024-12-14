@@ -2,6 +2,7 @@
 
 namespace IPS\discord\extensions\core\LoginHandler;
 
+use IPS\Helpers\Form\Select;
 use IPS\Http\Url;
 use IPS\Login;
 use IPS\Login\Exception;
@@ -71,7 +72,9 @@ class Discord extends Handler\OAuth2
 
     protected function authenticatedUserName(string $accessToken): ?string
     {
-        return $this->_userData($accessToken)['username'];
+        $name = $this->settings['name_field'] ?? 'username';
+
+        return $this->_userData($accessToken)[$name];
     }
 
     protected function authenticatedEmail(string $accessToken): ?string
@@ -153,5 +156,23 @@ class Discord extends Handler\OAuth2
         }
 
         return $this->_cachedUserData[$accessToken] = $data;
+    }
+
+    public function acpForm(): array
+    {
+        $parent = collect(parent::acpForm());
+
+        $nameField = new Select('discord_handler_name_field', $this->settings['name_field'] ?? 'username', true, [
+            'options' => [
+                'username' => 'Username',
+                'global_name' => 'Display Name',
+            ],
+        ]);
+
+        $index = $parent->search('account_management_settings');
+
+        $new = $parent->toArray();
+
+        return array_slice($new, 0, $index, true) + ['name_field' => $nameField] + array_slice($new, $index, null, true);
     }
 }
