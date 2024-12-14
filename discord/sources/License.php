@@ -8,11 +8,10 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use IPS\Data\Store;
-use IPS\Patterns\Singleton;
 use IPS\Settings;
 use OutOfRangeException;
 
-class License extends Singleton
+class License
 {
     protected static string $baseUrl = 'https://api.lemonsqueezy.com';
 
@@ -21,7 +20,7 @@ class License extends Singleton
     /**
      * @throws ConnectionException
      */
-    public function active(): bool
+    public static function active(): bool
     {
         $licenseKey = Settings::i()->discord_license_key;
         $instanceId = Settings::i()->discord_license_instance_id;
@@ -37,7 +36,7 @@ class License extends Singleton
         }
 
         if (blank($cache) || Carbon::parse(data_get($cache, 'last_fetched_at', Carbon::now()))->addDay()->isPast()) {
-            $results = $this->validate($licenseKey, $instanceId);
+            $results = License::validate($licenseKey, $instanceId);
 
             if ($results->successful()) {
                 Store::i()->{License::$cacheKey} = $cache = [
@@ -53,13 +52,12 @@ class License extends Singleton
     /**
      * @throws ConnectionException
      */
-    public function activate(string $licenseKey): PromiseInterface|Response
+    public static function activate(string $licenseKey): PromiseInterface|Response
     {
         $boardName = Settings::i()->board_name;
         $boardUrl = Settings::i()->base_url;
 
-        return $this
-            ->factory()
+        return License::factory()
             ->post('v1/licenses/activate', [
                 'license_key' => $licenseKey,
                 'instance_name' => "$boardName ($boardUrl)",
@@ -69,10 +67,9 @@ class License extends Singleton
     /**
      * @throws ConnectionException
      */
-    public function deactivate(string $licenseKey, string $instanceId): PromiseInterface|Response
+    public static function deactivate(string $licenseKey, string $instanceId): PromiseInterface|Response
     {
-        return $this
-            ->factory()
+        return License::factory()
             ->post('v1/licenses/deactivate', [
                 'license_key' => $licenseKey,
                 'instance_id' => $instanceId,
@@ -82,17 +79,16 @@ class License extends Singleton
     /**
      * @throws ConnectionException
      */
-    public function validate(string $licenseKey, string $instanceId): PromiseInterface|Response
+    public static function validate(string $licenseKey, string $instanceId): PromiseInterface|Response
     {
-        return $this
-            ->factory()
+        return License::factory()
             ->post('v1/licenses/validate', [
                 'license_key' => $licenseKey,
                 'instance_id' => $instanceId,
             ]);
     }
 
-    private function factory()
+    private static function factory()
     {
         $factory = new Factory;
 

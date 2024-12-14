@@ -21,8 +21,8 @@ use IPS\Request as IpsRequest;
 use IPS\Session;
 use IPS\Settings;
 use IPS\Theme;
+use OutOfRangeException;
 use Throwable;
-use UnderflowException;
 
 use function defined;
 
@@ -33,7 +33,7 @@ if (! defined('\IPS\SUITE_UNIQUE_KEY')) {
 
 class invite extends Controller
 {
-    protected ?string $code = null;
+    protected ?string $error = null;
 
     protected ?InviteModel $invite = null;
 
@@ -48,6 +48,8 @@ class invite extends Controller
         try {
             $this->runChecks();
         } catch (DiscordException|Exception $exception) {
+            $this->error = $exception->getMessage();
+        } catch (Throwable $exception) {
             Output::i()->error($exception->getMessage(), 403);
         }
 
@@ -65,7 +67,6 @@ class invite extends Controller
         Output::i()->sidebar['enabled'] = false;
         Output::i()->bodyClasses[] = 'ipsLayout_minimal';
 
-        $discordLoginRequired = Discord::getProfile($this->member);
         $guild = Guild::getGuild(query: [
             'with_counts' => true,
         ]);
@@ -84,15 +85,15 @@ class invite extends Controller
         Output::i()->output = Theme::i()->getTemplate('system', 'discord', 'front')->processInvite(
             approvalRequired: $approvalRequired,
             alreadyRequested: $alreadyRequested,
-            discordLoginRequired: blank($discordLoginRequired),
             communityName: Settings::i()->board_name,
             guildName: data_get($guild, 'name'),
             expiration: $expiration,
             totalMembers: data_get($guild, 'approximate_member_count'),
             onlineMembers: data_get($guild, 'approximate_presence_count'),
-            requestApprovalUrl: Url::internal("app=discord&module=system&controller=invite&do=request&code={$this->invite->id}", 'front', 'discord_invite_request', Url\Friendly::seoTitle($this->invite->code))->csrf(),
-            acceptUrl: Url::internal("app=discord&module=system&controller=invite&do=accept&code={$this->invite->id}", 'front', 'discord_invite_accept', Url\Friendly::seoTitle($this->invite->code))->csrf(),
-            cancelUrl: Url::internal('')
+            requestApprovalUrl: Url::internal("app=discord&module=system&controller=invite&do=request&code={$this->invite->id}", 'front', 'discord_invite_request', Url\Friendly::seoTitle($this->invite->code ?? ''))->csrf(),
+            acceptUrl: Url::internal("app=discord&module=system&controller=invite&do=accept&code={$this->invite->id}", 'front', 'discord_invite_accept', Url\Friendly::seoTitle($this->invite->code ?? ''))->csrf(),
+            cancelUrl: Url::internal(''),
+            error: $this->error
         );
     }
 
@@ -158,25 +159,31 @@ class invite extends Controller
     private function runChecks(): void
     {
         if (is_null($this->member->member_id)) {
-            throw new DiscordException('You must be logged in to access this page.');
+            throw new DiscordException($this->member->language()->addToStack('discord_error_must_be_logged_in'));
+        }
+
+        if (blank(Discord::getProfile($this->member))) {
+            throw new DiscordException($this->member->language()->addToStack('discord_error_logged_in_with_discord', true, [
+                'sprintf' => Settings::i()->board_name ?? 'the website',
+            ]));
         }
 
         if (! $id = IpsRequest::i()->code) {
-            throw new DiscordException('No invite code provided.');
+            throw new DiscordException($this->member->language()->addToStack('discord_error_no_invite_code'));
         }
 
         try {
             $this->invite = InviteModel::load($id);
-        } catch (UnderflowException $e) {
-            throw new DiscordException('The invite code provided is not valid.');
+        } catch (OutOfRangeException $e) {
+            throw new DiscordException($this->member->language()->addToStack('discord_error_invite_code_invalid'));
         }
 
         if (! $this->invite->can('view')) {
-            throw new DiscordException('You do not have permission to use this invite code.');
+            throw new DiscordException($this->member->language()->addToStack('discord_error_invite_code_permission'));
         }
 
         if ($this->profile = Guild::getMember($this->member)) {
-            throw new DiscordException('You are already a member of our server.');
+            throw new DiscordException($this->member->language()->addToStack('discord_error_already_member'));
         }
     }
 }

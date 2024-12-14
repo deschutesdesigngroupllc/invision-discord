@@ -83,7 +83,7 @@ class Discord extends Singleton
             && Settings::i()->discord_client_secret;
 
         if (! $ignoreLicenseKey) {
-            $results = $results && License::i()->active();
+            $results = $results && License::active();
         }
 
         if (! $ignoreBotToken) {

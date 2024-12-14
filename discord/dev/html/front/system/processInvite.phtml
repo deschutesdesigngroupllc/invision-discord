@@ -1,4 +1,4 @@
-<ips:template parameters="$approvalRequired = false, $alreadyRequested = false, $discordLoginRequired = false, $communityName = null, $guildName = null, $expiration = null, $totalMembers = 0, $onlineMembers = 0, $requestApprovalUrl = null, $acceptUrl = null, $cancelUrl = null"/>
+<ips:template parameters="$approvalRequired = false, $alreadyRequested = false, $communityName = null, $guildName = null, $expiration = null, $totalMembers = 0, $onlineMembers = 0, $requestApprovalUrl = null, $acceptUrl = null, $cancelUrl = null, $error = null"/>
 
 <div class="ipsBox ipsBox--padding i-display_flex i-flex-direction_column i-justify-content_center i-align-items_center i-gap_3">
     <div data-ips-hook="header" class="ipsPageHeader__primary i-display_flex i-flex-direction_column i-justify-content_center i-align-items_center">
@@ -15,28 +15,29 @@
             <div>$totalMembers members</div>
         </div>
     </div>
-    {{if $expiration}}
-    <div class="i-font-weight_700">$expiration</div>
-    {{endif}}
-    {{if $discordLoginRequired}}
-        <div class="i-font-weight_bold i-color_negative">Please Login To {setting="board_name"} Using {lang="__app_discord"} Before Joining</div>
+    {{if $error}}
+        <div class="i-font-weight_bold i-color_negative">{$error}</div>
     {{else}}
+        {{if $expiration}}
+        <div class="i-font-weight_700">$expiration</div>
+        {{endif}}
+
         {{if $approvalRequired }}
             {{if $alreadyRequested }}
-                <div class="i-font-weight_400">You Have Already Requested To Join</div>
+                <div class="i-font-weight_400">{lang="discord_error_already_requested"}</div>
             {{else}}
                 <form action="$requestApprovalUrl" method="post">
                     <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
-                        <a href="$cancelUrl">Cancel</a>
-                        <button type="submit" class="ipsButton ipsButton--primary">Request Approval</button>
+                        <a href="$cancelUrl">{lang="discord_invite_cancel"}</a>
+                        <button type="submit" class="ipsButton ipsButton--primary">{lang="discord_request_approval"}</button>
                     </div>
                 </form>
             {{endif}}
         {{else}}
             <form action="$acceptUrl" method="post">
                 <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">
-                    <a href="$cancelUrl">Cancel</a>
-                    <button type="submit" class="ipsButton ipsButton--primary">Accept Invite</button>
+                    <a href="$cancelUrl">{lang="discord_invite_cancel"}</a>
+                    <button type="submit" class="ipsButton ipsButton--primary">{lang="discord_accept_invite"}</button>
                 </div>
             </form>
         {{endif}}

@@ -124,4 +124,16 @@ $lang = [
     'frontnavigation_discord' => 'Discord Invite',
     'discord_default_invite_code' => 'Default Invite Code',
     'discord_default_invite_code_desc' => 'If set, the Invision Community menu link will redirect the user to use this invite code.',
+
+    'discord_request_approval' => 'Request Approval',
+    'discord_accept_invite' => 'Accept Invite',
+    'discord_invite_cancel' => 'Cancel',
+
+    'discord_error_must_be_logged_in' => 'You must be logged in to join our server.',
+    'discord_error_logged_in_with_discord' => 'Please login to %s with Discord before trying to join our server.',
+    'discord_error_no_invite_code' => 'No invite code provided.',
+    'discord_error_invite_code_invalid' => 'The invite code provided is not valid.',
+    'discord_error_invite_code_permission' => 'You do not have permission to use this invite code.',
+    'discord_error_already_member' => 'You are already a member of our server.',
+    'discord_error_already_requested' => 'You have already requested to join the server.',
 ];

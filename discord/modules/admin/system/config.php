@@ -58,7 +58,7 @@ class config extends Controller
                         return;
                     }
 
-                    $result = License::i()->activate($value);
+                    $result = License::activate($value);
 
                     if (! $result->successful()) {
                         throw new DomainException('The license key you provided is not valid.');
@@ -222,7 +222,7 @@ class config extends Controller
         $instanceId = Settings::i()->discord_license_instance_id;
 
         if ($licenseKey && $instanceId) {
-            License::i()->deactivate($licenseKey, $instanceId);
+            License::deactivate($licenseKey, $instanceId);
         }
 
         Db::i()->delete(Invite::$databaseTable);
