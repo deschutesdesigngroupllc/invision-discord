@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10016">
+ <app key="discord" version="10017">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -105,5 +105,17 @@
   <word key="frontnavigation_discord" js="0">Discord Invite</word>
   <word key="discord_default_invite_code" js="0">Default Invite Code</word>
   <word key="discord_default_invite_code_desc" js="0">If set, the Invision Community menu link will redirect the user to use this invite code.</word>
+  <word key="discord_request_approval" js="0">Request Approval</word>
+  <word key="discord_accept_invite" js="0">Accept Invite</word>
+  <word key="discord_invite_cancel" js="0">Cancel</word>
+  <word key="discord_error_must_be_logged_in" js="0">You must be logged in to join our server.</word>
+  <word key="discord_error_logged_in_with_discord" js="0">Please login to %s with Discord before trying to join our server.</word>
+  <word key="discord_error_no_invite_code" js="0">No invite code provided.</word>
+  <word key="discord_error_invite_code_invalid" js="0">The invite code provided is not valid.</word>
+  <word key="discord_error_invite_code_permission" js="0">You do not have permission to use this invite code.</word>
+  <word key="discord_error_already_member" js="0">You are already a member of our server.</word>
+  <word key="discord_error_already_requested" js="0">You have already requested to join the server.</word>
+  <word key="discord_handler_name_field" js="0">Name Field</word>
+  <word key="discord_handler_name_field_desc" js="0">Select which field from Discord to use as the member's Invision Community name.</word>
  </app>
 </language>
