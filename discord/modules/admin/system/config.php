@@ -129,11 +129,13 @@ class config extends Controller
 
                 $form = new Form('discord_config_wizard_step2_form', 'next');
 
-                $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?: true, true));
+                $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?: true, true, [
+                    'togglesOn' => ['discord_server'],
+                ]));
                 $form->add(new Form\Select('discord_server', Settings::i()->discord_server ?: null, true, [
                     'multiple' => false,
                     'options' => $mappedGuilds,
-                ]));
+                ], null, null, null, 'discord_server'));
 
                 if ($values = $form->values()) {
                     $form->saveAsSettings($values);
@@ -230,7 +232,7 @@ class config extends Controller
             'discord_automation_sync_limit' => 1000,
             'discord_automation_sync_member_events' => collect(MemberListenerEvent::cases())
                 ->map(fn (MemberListenerEvent $event) => $event->value)
-                ->toArray(),
+                ->implode(','),
             'discord_automation_sync_nicknames' => 1,
             'discord_automation_sync_unassigned_roles' => 'keep',
             'discord_bot_token' => null,

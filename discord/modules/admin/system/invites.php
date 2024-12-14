@@ -3,10 +3,11 @@
 namespace IPS\discord\modules\admin\system;
 
 use Illuminate\Http\Client\ConnectionException;
+use IPS\Api\Exception;
 use IPS\discord\Discord;
-use IPS\discord\Exceptions\DiscordException;
 use IPS\Dispatcher;
 use IPS\Node\Controller;
+use IPS\Output;
 
 use function defined;
 
@@ -22,15 +23,15 @@ class invites extends Controller
     protected string $nodeClass = 'IPS\discord\Invite';
 
     /**
-     * @throws DiscordException
      * @throws ConnectionException
+     * @throws Exception
      */
     public function execute(): void
     {
         Dispatcher::i()->checkAcpPermission('invites_manage');
 
         if (! Discord::enabled()) {
-            throw new DiscordException('Discord not enabled. Please configure Discord first before managing invites.');
+            Output::i()->error('Discord not enabled. Please configure Discord first before managing invites.', 403);
         }
 
         parent::execute();

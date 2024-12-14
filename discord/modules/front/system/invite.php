@@ -84,7 +84,7 @@ class invite extends Controller
         Output::i()->output = Theme::i()->getTemplate('system', 'discord', 'front')->processInvite(
             approvalRequired: $approvalRequired,
             alreadyRequested: $alreadyRequested,
-            discordLoginRequired: $discordLoginRequired,
+            discordLoginRequired: blank($discordLoginRequired),
             communityName: Settings::i()->board_name,
             guildName: data_get($guild, 'name'),
             expiration: $expiration,

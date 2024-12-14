@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10013">
+ <app key="discord" version="10016">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -101,7 +101,6 @@
   <word key="block_Discord" js="0">Discord</word>
   <word key="block_Discord_desc" js="0">Add your Discord server widget.</word>
   <word key="discord_width_theme" js="0">Theme</word>
-  <word key="discord_width_width" js="0">Width</word>
   <word key="discord_width_height" js="0">Height</word>
   <word key="frontnavigation_discord" js="0">Discord Invite</word>
   <word key="discord_default_invite_code" js="0">Default Invite Code</word>

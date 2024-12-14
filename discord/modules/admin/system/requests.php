@@ -7,7 +7,6 @@ use Illuminate\Http\Client\ConnectionException;
 use IPS\DateTime;
 use IPS\discord\Action;
 use IPS\discord\Discord;
-use IPS\discord\Exceptions\DiscordException;
 use IPS\discord\InviteRequest;
 use IPS\Dispatcher;
 use IPS\Dispatcher\Controller;
@@ -31,15 +30,15 @@ class requests extends Controller
     public static bool $csrfProtected = true;
 
     /**
-     * @throws DiscordException
      * @throws ConnectionException
+     * @throws \IPS\Api\Exception
      */
     public function execute(): void
     {
         Dispatcher::i()->checkAcpPermission('requests_manage');
 
         if (! Discord::enabled()) {
-            throw new DiscordException('Discord not enabled. Please configure Discord first before managing invites.');
+            Output::i()->error('Discord not enabled. Please configure Discord first before managing requests.', 403);
         }
 
         parent::execute();

@@ -76,7 +76,7 @@ class Discord extends Singleton
     /**
      * @throws ConnectionException
      */
-    public static function enabled(bool $ignoreLicenseKey = true, bool $ignoreBotToken = false): bool
+    public static function enabled(bool $ignoreLicenseKey = false, bool $ignoreBotToken = false): bool
     {
         $results = Discord::handler()
             && Settings::i()->discord_client_id

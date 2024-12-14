@@ -1,0 +1,23 @@
+{
+    "html": {
+        "added": [
+            "front\/widgets\/discord"
+        ],
+        "edited": [
+            "front\/system\/processInvite"
+        ],
+        "removed": [
+            "front\/system\/widget"
+        ]
+    },
+    "css": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    },
+    "resources": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    }
+}

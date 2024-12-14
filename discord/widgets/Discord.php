@@ -8,7 +8,6 @@ use IPS\discord\Api\Guild;
 use IPS\discord\Discord as BaseDiscord;
 use IPS\Helpers\Form;
 use IPS\Settings;
-use IPS\Theme;
 use IPS\Widget\StaticCache;
 use Throwable;
 
@@ -39,7 +38,6 @@ class Discord extends StaticCache
         ]));
 
         $form->add(new Form\Text('discord_width_height', data_get($settings, 'discord_width_height', '500') ?? '500'));
-        $form->add(new Form\Text('discord_width_width', data_get($settings, 'discord_width_width', '350') ?? '350'));
 
         return $form;
     }
@@ -77,10 +75,9 @@ class Discord extends StaticCache
         $id = data_get($guild, 'id');
         $theme = data_get($settings, 'discord_width_theme', 'dark') ?? 'dark';
 
-        return (string) Theme::i()->getTemplate('system', 'discord', 'front')->widget(
-            url: "https://discord.com/widget?id=$id&theme=$theme",
-            height: data_get($settings, 'discord_width_height', '500') ?? '500',
-            width: data_get($settings, 'discord_width_width', '350') ?? '350'
+        return $this->output(
+            "https://discord.com/widget?id=$id&theme=$theme",
+            data_get($settings, 'discord_width_height', '500') ?? '500',
         );
     }
 }
