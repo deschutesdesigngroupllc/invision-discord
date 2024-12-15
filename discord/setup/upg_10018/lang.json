@@ -1,0 +1,16 @@
+{
+    "normal": {
+        "added": [
+            "discord_invite_approval_requested_cancel",
+            "discord_request_approval_cancel",
+            "discord_invite_expires"
+        ],
+        "edited": [],
+        "removed": []
+    },
+    "js": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    }
+}

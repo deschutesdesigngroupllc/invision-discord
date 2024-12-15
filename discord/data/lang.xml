@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10017">
+ <app key="discord" version="10018">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -25,6 +25,7 @@
   <word key="discord_invite_success" js="0">You have successfully joined the server.</word>
   <word key="discord_invite_failed" js="0">We were unable to add you to the server. Please contact an administrator.</word>
   <word key="discord_invite_approval_requested" js="0">Your request to join the server has been submitted.</word>
+  <word key="discord_invite_approval_requested_cancel" js="0">Your request has been cancelled.</word>
   <word key="discord_invites_requests" js="0">Invite Requests</word>
   <word key="discord_invites_requests_member_id" js="0">Member</word>
   <word key="discord_invites_requests_submitted_at" js="0">Submitted</word>
@@ -106,8 +107,13 @@
   <word key="discord_default_invite_code" js="0">Default Invite Code</word>
   <word key="discord_default_invite_code_desc" js="0">If set, the Invision Community menu link will redirect the user to use this invite code.</word>
   <word key="discord_request_approval" js="0">Request Approval</word>
+  <word key="discord_request_approval_cancel" js="0">Cancel Request</word>
   <word key="discord_accept_invite" js="0">Accept Invite</word>
   <word key="discord_invite_cancel" js="0">Cancel</word>
+  <word key="discord_invite_header" js="0">Join %s's Discord Server</word>
+  <word key="discord_invite_expires" js="0">Expires</word>
+  <word key="discord_invite_online" js="0">online</word>
+  <word key="discord_invite_members" js="0">{!#[1:member][?:members]}</word>
   <word key="discord_error_must_be_logged_in" js="0">You must be logged in to join our server.</word>
   <word key="discord_error_logged_in_with_discord" js="0">Please login to %s with Discord before trying to join our server.</word>
   <word key="discord_error_no_invite_code" js="0">No invite code provided.</word>

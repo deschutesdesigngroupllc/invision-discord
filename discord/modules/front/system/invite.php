@@ -72,8 +72,8 @@ class invite extends Controller
         ]);
 
         $expiration = filled($this->invite->expiration) && $this->invite->expiration !== -1
-            ? 'Expires '.DateTime::ts($this->invite->expiration)->html()
-            : 'Does Not Expire';
+            ? $this->invite->expiration
+            : null;
 
         $approvalRequired = $this->invite->approval_required && ! $this->invite->can('bypass');
         $alreadyRequested = false;
@@ -88,9 +88,10 @@ class invite extends Controller
             communityName: Settings::i()->board_name,
             guildName: data_get($guild, 'name'),
             expiration: $expiration,
-            totalMembers: data_get($guild, 'approximate_member_count'),
-            onlineMembers: data_get($guild, 'approximate_presence_count'),
+            totalMembers: data_get($guild, 'approximate_member_count') ?? 0,
+            onlineMembers: data_get($guild, 'approximate_presence_count') ?? 0,
             requestApprovalUrl: Url::internal("app=discord&module=system&controller=invite&do=request&code={$this->invite->id}", 'front', 'discord_invite_request', Url\Friendly::seoTitle($this->invite->code ?? ''))->csrf(),
+            cancelRequestUrl: Url::internal("app=discord&module=system&controller=invite&do=cancel&code={$this->invite->id}", 'front', 'discord_invite_request_cancel', Url\Friendly::seoTitle($this->invite->code ?? ''))->csrf(),
             acceptUrl: Url::internal("app=discord&module=system&controller=invite&do=accept&code={$this->invite->id}", 'front', 'discord_invite_accept', Url\Friendly::seoTitle($this->invite->code ?? ''))->csrf(),
             cancelUrl: Url::internal(''),
             error: $this->error
@@ -120,6 +121,28 @@ class invite extends Controller
         $request->save();
 
         Output::i()->redirect(Url::internal(''), 'discord_invite_approval_requested');
+    }
+
+    /**
+     * @throws DiscordException
+     * @throws Throwable
+     */
+    public function cancel(): void
+    {
+        if (Request::i()->method() !== 'POST') {
+            throw new DiscordException('This URL only accepts a POST request.');
+        }
+
+        Session::i()->csrfCheck();
+
+        $request = InviteRequest::loadByOwner($this->member);
+        if (blank($request)) {
+            throw new DiscordException('You do not have any pending requests.');
+        }
+
+        collect($request)->each(fn (InviteRequest $request) => $request->delete());
+
+        Output::i()->redirect(Url::internal(''), 'discord_invite_approval_requested_cancel');
     }
 
     /**

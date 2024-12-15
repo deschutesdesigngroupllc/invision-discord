@@ -53,6 +53,13 @@ class config extends Controller
         $wizard = new Wizard([
             'discord_config_wizard_step_license' => function () {
                 $form = new Form('discord_config_wizard_step_license', 'next');
+
+                $form->addHtml(<<<'HTML'
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 1: Enter License Key</div>
+    <div class="i-margin-top_1">Please enter the license key provided to you by Deschutes Design Group LLC. If you need to access or manage your license, you can log in to your account anytime at <a href="https://store.deschutesdesigngroup.com/billing" target="_blank">https://store.deschutesdesigngroup.com/billing</a>.</div>
+</div>
+HTML);
                 $form->add(new Form\Text('discord_license_key', Settings::i()->discord_license_key ?: null, true, [], function ($value) {
                     if ($value === Settings::i()->discord_license_key) {
                         return;
@@ -93,6 +100,19 @@ class config extends Controller
                     $form->error = Member::loggedIn()->language()->addToStack('discord_config_wizard_error_login_handler');
                 }
 
+                $loginHandlerUrl = Url::internal('app=core&module=settings&controller=login&do=form', 'admin');
+
+                $form->addHtml(<<<HTML
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 2: Enter Discord Application Details</div>
+    <ol class="i-margin-top_1">
+        <li>1. Go to the Discord <a href="https://discord.com/developers/applications" target="_blank">Developer Portal</a> and create a new application. Follow the prompts to set up your application.</li>
+        <li>2. In Invision Community, create a new <a href="$loginHandlerUrl" target="_blank">login handler</a> and select Discord as the authentication method. Enter the <span class="i-font-weight_bold">Client ID</span> and <span class="i-font-weight_bold">Client Secret</span> you received when creating your Discord application. You can find these under the <span class="i-font-weight_bold">OAuth2</span> tab of the Discord Developer Portal.</li>
+        <li>3. Obtain your Bot Token from the <span class="i-font-weight_bold">Bot</span> tab in the Discord Developer Portal and enter it in the appropriate field below.</li>
+        <li>4. If you'd like to manage your Discord server directly from Invision Community, enable the <span class="i-font-weight_bold">Server Members Intent</span> under the <span class="i-font-weight_bold">Bot</span> tab in the Discord Developer Portal. This will allow your bot to access and manage information about server members.</li>
+    </ol>
+</div>
+HTML);
                 $form->add(new Form\Text('discord_client_id', $settings['client_id'], true, [
                     'disabled' => true,
                 ]));
@@ -128,6 +148,17 @@ class config extends Controller
                 }
 
                 $form = new Form('discord_config_wizard_step2_form', 'next');
+
+                $form->addHtml(<<<'HTML'
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 3: Add Discord Application/Bot To Server</div>
+    <ol class="i-margin-top_1">
+        <li>1. If you wish to manage your Discord server from Invision Community, select <span class="i-font-weight_bold">Add Bot to Server</span>. Follow the Discord instructions to add the bot to the server.</li>
+        <li>2. If you do not wish to manage your Discord server from Invision Community and only wish to allow members to log in using Discord, disable <span class="i-font-weight_bold">Enable Server Integration</span>.</li>
+        <li>3. Once the Discord bot has been added to the server, select it from the <span class="i-font-weight_bold">Server</span> dropdown list.</li>
+    </ol>
+</div>
+HTML);
 
                 $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?: true, true, [
                     'togglesOn' => ['discord_server'],
@@ -165,6 +196,13 @@ class config extends Controller
 
                 $form = new Form('discord_config_wizard_step3_form', 'next');
 
+                $form->addHtml(<<<'HTML'
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 4: Define Roles</div>
+    <div class="i-margin-top_1">With server integration enabled, each member who logs into Invision Community using Discord can be automatically assigned a default Discord role. Additionally, within the Invision Community group settings, you can map Discord roles to specific Invision Community groups. This allows you to designate a default role for all Discord users who are members of your Invision Community site.</div>
+</div>
+HTML);
+
                 $form->add(new Form\Select('discord_role', Settings::i()->discord_role ?: null, true, [
                     'multiple' => false,
                     'options' => $mappedRoles,
@@ -181,7 +219,9 @@ class config extends Controller
             'discord_config_wizard_step4' => function () {
                 $form = new Form('discord_config_wizard_step4_form');
 
-                $form->addHtml("<div class=' i-padding_3'><div class='ipsTitle ipsTitle--h1 i-text-align_center'>All Done!</div><div class='i-text-align_center i-padding-top_2'>Your configuration has been successfully saved.</div></div>");
+                $form->addHtml(<<<'HTML'
+<div class='i-padding_3'><div class='ipsTitle ipsTitle--h1 i-text-align_center'>All Done!</div><div class='i-text-align_center i-padding-top_2'>Your configuration has been successfully saved.</div></div>
+HTML);
                 $form->actionButtons = [];
 
                 return $form;
@@ -192,6 +232,11 @@ class config extends Controller
             'primary' => false,
             'icon' => 'trash',
             'title' => 'discord_configuration_clear',
+            'data' => [
+                'delete' => '',
+                'delete-message' => Member::loggedIn()->language()->addToStack('discord_confirm_clear_title'),
+                'delete-warning' => Member::loggedIn()->language()->addToStack('discord_confirm_clear_message'),
+            ],
             'link' => Url::internal('app=discord&module=system&controller=config')->setQueryString([
                 'do' => 'clear',
             ]),

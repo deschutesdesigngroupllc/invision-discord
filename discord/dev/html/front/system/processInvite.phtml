@@ -1,30 +1,35 @@
-<ips:template parameters="$approvalRequired = false, $alreadyRequested = false, $communityName = null, $guildName = null, $expiration = null, $totalMembers = 0, $onlineMembers = 0, $requestApprovalUrl = null, $acceptUrl = null, $cancelUrl = null, $error = null"/>
+<ips:template parameters="$approvalRequired = false, $alreadyRequested = false, $communityName = null, $guildName = null, $expiration = null, $totalMembers = 0, $onlineMembers = 0, $requestApprovalUrl = null, $cancelRequestUrl = null, $acceptUrl = null, $cancelUrl = null, $error = null"/>
 
 <div class="ipsBox ipsBox--padding i-display_flex i-flex-direction_column i-justify-content_center i-align-items_center i-gap_3">
     <div data-ips-hook="header" class="ipsPageHeader__primary i-display_flex i-flex-direction_column i-justify-content_center i-align-items_center">
-        <div class="ipsRichText ipsPageHeader__desc">Join $communityName's Discord Server</div>
+        <div class="ipsRichText ipsPageHeader__desc">{lang="discord_invite_header" sprintf="$communityName"}</div>
         <div data-ips-hook="title" class="ipsPageHeader__title">$guildName</div>
     </div>
     <div class="i-display_flex i-gap_2 i-font-weight_700">
         <div class="i-display_flex i-align-items_center i-gap_1">
             <i class="fa-solid fa-circle ipsOnlineStatus_online"></i>
-            <div>$onlineMembers online</div>
+            <div>$onlineMembers {lang="discord_invite_online"}</div>
         </div>
         <div class="i-display_flex i-align-items_center i-gap_1">
             <i class="fa-solid fa-circle ipsBadg"></i>
-            <div>$totalMembers members</div>
+            <div>$totalMembers {lang="discord_invite_members" pluralize="$totalMembers"}</div>
         </div>
     </div>
     {{if $error}}
         <div class="i-font-weight_bold i-color_negative">{$error}</div>
     {{else}}
         {{if $expiration}}
-        <div class="i-font-weight_700">$expiration</div>
+            <div class="i-font-weight_700">{lang="discord_invite_expires"}: {datetime="$expiration" dateonly="false"}</div>
         {{endif}}
 
         {{if $approvalRequired }}
             {{if $alreadyRequested }}
-                <div class="i-font-weight_400">{lang="discord_error_already_requested"}</div>
+                <div class="i-display_flex i-flex-direction_column i-gap_1">
+                    <div class="i-font-weight_bold i-color_negative">{lang="discord_error_already_requested"}</div>
+                    <form action="$cancelRequestUrl" method="post" class="i-text-align_center">
+                        <button type="submit">{lang="discord_request_approval_cancel"}</button>
+                    </form>
+                </div>
             {{else}}
                 <form action="$requestApprovalUrl" method="post">
                     <div class="i-display_flex i-justify-content_center i-align-items_center i-gap_2">

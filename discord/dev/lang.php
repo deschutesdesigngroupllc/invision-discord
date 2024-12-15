@@ -31,6 +31,7 @@ $lang = [
     'discord_invite_success' => 'You have successfully joined the server.',
     'discord_invite_failed' => 'We were unable to add you to the server. Please contact an administrator.',
     'discord_invite_approval_requested' => 'Your request to join the server has been submitted.',
+    'discord_invite_approval_requested_cancel' => 'Your request has been cancelled.',
 
     'discord_invites_requests' => 'Invite Requests',
     'discord_invites_requests_member_id' => 'Member',
@@ -126,8 +127,13 @@ $lang = [
     'discord_default_invite_code_desc' => 'If set, the Invision Community menu link will redirect the user to use this invite code.',
 
     'discord_request_approval' => 'Request Approval',
+    'discord_request_approval_cancel' => 'Cancel Request',
     'discord_accept_invite' => 'Accept Invite',
     'discord_invite_cancel' => 'Cancel',
+    'discord_invite_header' => 'Join %s\'s Discord Server',
+    'discord_invite_expires' => 'Expires',
+    'discord_invite_online' => 'online',
+    'discord_invite_members' => '{!#[1:member][?:members]}',
 
     'discord_error_must_be_logged_in' => 'You must be logged in to join our server.',
     'discord_error_logged_in_with_discord' => 'Please login to %s with Discord before trying to join our server.',

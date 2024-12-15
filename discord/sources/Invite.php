@@ -119,7 +119,7 @@ class Invite extends Model implements Permissions
     {
         $expiration = data_get($values, 'discord_invites_expiration');
 
-        if ($expiration != -1 && $expiration instanceof DateTime) {
+        if ($expiration instanceof DateTime) {
             data_set($values, 'discord_invites_expiration', $expiration->getTimestamp());
         }
 

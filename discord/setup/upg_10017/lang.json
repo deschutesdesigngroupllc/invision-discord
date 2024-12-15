@@ -12,7 +12,10 @@
             "discord_error_already_member",
             "discord_error_already_requested",
             "discord_handler_name_field",
-            "discord_handler_name_field_desc"
+            "discord_handler_name_field_desc",
+            "discord_invite_header",
+            "discord_invite_online",
+            "discord_invite_members"
         ],
         "edited": [],
         "removed": []
