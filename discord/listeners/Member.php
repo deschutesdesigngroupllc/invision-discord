@@ -66,7 +66,7 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::PROFILE_UPDATE->value, $events)) {
+        if (! in_array(MemberListenerEvent::PROFILE_UPDATE->value ?? [], $events)) {
             return;
         }
 
@@ -102,7 +102,7 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::SPAMMER->value, $events)) {
+        if (! in_array(MemberListenerEvent::SPAMMER->value ?? [], $events)) {
             return;
         }
 
@@ -125,7 +125,7 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::DELETE->value, $events)) {
+        if (! in_array(MemberListenerEvent::DELETE->value ?? [], $events)) {
             return;
         }
 

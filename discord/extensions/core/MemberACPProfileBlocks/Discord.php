@@ -45,7 +45,7 @@ class Discord extends Block
             nick: data_get($member, 'nick', 'Not In Server'),
             id: data_get($member, 'user.id', 'Not In Server'),
             member: $this->member,
-            invite: $invite->id,
+            invite: $invite->id ?? null,
             roles: $roles->isEmpty() ? 'No Roles Assigned' : $roles->implode(', '),
             status: $currentlyInServer,
             actions: [

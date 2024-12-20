@@ -23,7 +23,13 @@
             {{endif}}
             <li>
                 <span class="ipsList__label">Status</span>
-                <span class="ipsList__value">{{if $status}}In Server{{else}}Not In Server{{endif}}</span>
+                <span class="ipsList__value">
+                    {{if $status}}
+                        <span class="ipsBadge ipsBadge--positive">In Server</span>
+                    {{else}}
+                        <span class="ipsBadge ipsBadge--negative">Not In Server</span>
+                    {{endif}}
+                </span>
             </li>
         </ul>
         <div class="i-padding_3 i-padding-top_1">

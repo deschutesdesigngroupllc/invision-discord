@@ -60,14 +60,10 @@ class manage extends Controller
 
         $result = Action::sync($member);
 
-        if (! $result) {
-            throw new DiscordException('There was an error syncing the member. Please check the logs.');
-        }
-
         Output::i()->redirect(Url::internal('app=core&module=members&controller=members')->setQueryString([
             'do' => 'view',
             'id' => $member->member_id,
-        ]), 'discord_manage_sync_success');
+        ]), $result ? 'discord_manage_sync_success' : 'There was an error syncing the member. Please check the logs.');
     }
 
     /**
@@ -89,14 +85,10 @@ class manage extends Controller
 
         $result = Action::add($member);
 
-        if (! $result) {
-            throw new DiscordException('There was an error adding the member to the server. Please check the logs.');
-        }
-
         Output::i()->redirect(Url::internal('app=core&module=members&controller=members')->setQueryString([
             'do' => 'view',
             'id' => $member->member_id,
-        ]), 'discord_manage_add_success');
+        ]), $result ? 'discord_manage_add_success' : 'There was an error adding the member to the server. Please check the logs.');
     }
 
     /**
@@ -118,13 +110,9 @@ class manage extends Controller
 
         $result = Action::remove($member);
 
-        if (! $result) {
-            throw new DiscordException('There was an error removing the member from the server. Please check the logs.');
-        }
-
         Output::i()->redirect(Url::internal('app=core&module=members&controller=members')->setQueryString([
             'do' => 'view',
             'id' => $member->member_id,
-        ]), 'discord_manage_remove_success');
+        ]), $result ? 'discord_manage_remove_success' : 'There was an error removing the member from the server. Please check the logs.');
     }
 }

@@ -160,19 +160,30 @@ class Discord extends Handler\OAuth2
 
     public function acpForm(): array
     {
-        $parent = collect(parent::acpForm());
+        $parent = parent::acpForm();
 
-        $nameField = new Select('discord_handler_name_field', $this->settings['name_field'] ?? 'username', true, [
-            'options' => [
-                'username' => 'Username',
-                'global_name' => 'Display Name',
-            ],
-        ]);
+        $newFields = [
+            1 => 'login_handler_custom_oauth_info',
+            'name_field' => new Select('discord_handler_name_field', $this->settings['name_field'] ?? 'username', true, [
+                'options' => [
+                    'username' => 'Username',
+                    'global_name' => 'Display Name',
+                ],
+            ]),
+        ];
 
-        $index = $parent->search('account_management_settings');
+        $firstPart = [];
+        $secondPart = [];
 
-        $new = $parent->toArray();
+        foreach ($parent as $key => $value) {
+            if ($key === 'client_id') {
+                $secondPart = array_slice($parent, array_search('client_id', array_keys($parent)));
+                break;
+            } else {
+                $firstPart[$key] = $value;
+            }
+        }
 
-        return array_slice($new, 0, $index, true) + ['name_field' => $nameField] + array_slice($new, $index, null, true);
+        return array_merge($firstPart, $newFields, $secondPart);
     }
 }

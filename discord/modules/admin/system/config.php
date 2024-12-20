@@ -122,10 +122,11 @@ HTML);
                 $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?: null, true, [], function ($botToken) {
                     try {
                         $api = new Api;
-                        $api->asBot($botToken)->request(
-                            url: 'oauth2/applications/@me',
-                            alwaysThrow: true
-                        );
+                        $api->asBot($botToken)
+                            ->throwErrors()
+                            ->request(
+                                url: 'oauth2/applications/@me',
+                            );
                     } catch (Exception $e) {
                         throw new DomainException('The bot token you provided is not valid.');
                     }
@@ -140,6 +141,10 @@ HTML);
                 return $form;
             },
             'discord_config_wizard_step2' => function (array $data) {
+                if (! Discord::enabled()) {
+                    return null;
+                }
+
                 $guilds = Discord::getGuilds() ?? [];
 
                 $mappedGuilds = [];
@@ -155,7 +160,8 @@ HTML);
     <ol class="i-margin-top_1">
         <li>1. If you wish to manage your Discord server from Invision Community, select <span class="i-font-weight_bold">Add Bot to Server</span>. Follow the Discord instructions to add the bot to the server.</li>
         <li>2. If you do not wish to manage your Discord server from Invision Community and only wish to allow members to log in using Discord, disable <span class="i-font-weight_bold">Enable Server Integration</span>.</li>
-        <li>3. Once the Discord bot has been added to the server, select it from the <span class="i-font-weight_bold">Server</span> dropdown list.</li>
+        <li>3. When the Bot is added to the server, it will create a new Discord role specifically for the Bot to use. You should ensure this role is moved to the top of the role list in your Discord server settings to allow proper function.</li>
+        <li>4. Once the Discord bot has been added to the server, select it from the <span class="i-font-weight_bold">Server</span> dropdown list.</li>
     </ol>
 </div>
 HTML);
@@ -187,6 +193,10 @@ HTML);
                 return $form;
             },
             'discord_config_wizard_step3' => function ($data) {
+                if (! Discord::enabled()) {
+                    return null;
+                }
+
                 $roles = Guild::getRoles(data_get($data, 'discord_server', [])) ?? [];
 
                 $mappedRoles = [];
@@ -275,9 +285,9 @@ HTML);
 
         Settings::i()->changeValues([
             'discord_automation_sync_limit' => 1000,
-            'discord_automation_sync_member_events' => collect(MemberListenerEvent::cases())
+            'discord_automation_sync_member_events' => json_encode(collect(MemberListenerEvent::cases())
                 ->map(fn (MemberListenerEvent $event) => $event->value)
-                ->implode(','),
+                ->toArray()),
             'discord_automation_sync_nicknames' => 1,
             'discord_automation_sync_unassigned_roles' => 'keep',
             'discord_bot_token' => null,
@@ -402,11 +412,9 @@ HTML);
                             existingRoles: $existingRoles
                         ));
 
-                        // If the roles do not match
+                        // Create update payload and set roles
                         $payload = [];
-                        if (collect($existingRoles)->diff($assignedRoles)->isNotEmpty()) {
-                            $payload['roles'] = $assignedRoles->toArray();
-                        }
+                        $payload['roles'] = $assignedRoles->toArray();
 
                         // If the nickname doesn't match and we are updating those
                         if ($name !== $member->real_name && Settings::i()->discord_automation_sync_nicknames) {
