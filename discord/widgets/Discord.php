@@ -5,6 +5,7 @@ namespace IPS\discord\widgets;
 use ErrorException;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\discord\Discord as BaseDiscord;
 use IPS\Helpers\Form;
 use IPS\Settings;
@@ -64,7 +65,7 @@ class Discord extends StaticCache
             return '';
         }
 
-        $guild = Guild::getGuild();
+        $guild = Context::i()->process('WIDGET: Retrieving guild information.', fn () => Guild::getGuild());
 
         if (blank($guild)) {
             return '';

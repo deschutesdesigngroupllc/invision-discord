@@ -23,6 +23,8 @@ if (! defined('\IPS\SUITE_UNIQUE_KEY')) {
 
 class automation extends Controller
 {
+    public static bool $csrfProtected = true;
+
     /**
      * @throws DiscordException
      * @throws ConnectionException

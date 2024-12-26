@@ -6,6 +6,7 @@ use ErrorException;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\core\MemberACPProfile\Block;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\discord\Discord as BaseDiscord;
 use IPS\discord\InviteRequest;
 use IPS\Theme;
@@ -35,15 +36,20 @@ class Discord extends Block
             return '';
         }
 
-        $guildRoles = collect(Guild::getRoles());
-        $member = Guild::getMember($this->member);
+        [$guildRoles, $member] = Context::i()->process('MEMBER ACP PROFILE: Retrieving member information.', function () {
+            $guildRoles = collect(Guild::getRoles());
+            $member = Guild::getMember($this->member);
+
+            return [$guildRoles, $member];
+        });
+
         $roles = collect(data_get($member, 'roles'))->map(fn ($id) => data_get($guildRoles->firstWhere('id', $id), 'name'))->filter()->sort();
         $currentlyInServer = filled($member);
         $invite = collect(InviteRequest::loadByOwner($this->member))->first();
 
         return (string) Theme::i()->getTemplate('memberprofile', 'discord', 'admin')->discord(
-            nick: data_get($member, 'nick', 'Not In Server'),
-            id: data_get($member, 'user.id', 'Not In Server'),
+            nick: data_get($member, 'nick') ?? 'Not In Server',
+            id: data_get($member, 'user.id') ?? 'Not In Server',
             member: $this->member,
             invite: $invite->id ?? null,
             roles: $roles->isEmpty() ? 'No Roles Assigned' : $roles->implode(', '),

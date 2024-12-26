@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10019">
+ <app key="discord" version="10020">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -10,6 +10,7 @@
   <word key="menu__discord_system_invites" js="0">Invites</word>
   <word key="menu__discord_system_config" js="0">Configuration</word>
   <word key="menu__discord_system_requests" js="0">Requests</word>
+  <word key="menu__discord_system_audit" js="0">Audit Log</word>
   <word key="module__discord_system" js="0">System</word>
   <word key="discord_license_key" js="0">License Key</word>
   <word key="discord_license_key_desc" js="0">A valid license key is required to use this application.</word>
@@ -60,7 +61,7 @@
   <word key="discord_automation" js="0">Automation</word>
   <word key="discord_automation_sync" js="0">Sync Settings</word>
   <word key="discord_automation_sync_nicknames" js="0">Sync Nicknames</word>
-  <word key="discord_automation_sync_nicknames_desc" js="0">Keep the member's Discord profile name up-to-date with their Invision Community profile name.</word>
+  <word key="discord_automation_sync_nicknames_desc" js="0">Keep the member's Discord profile name up-to-date with their Invision Community profile name. You can choose which name is synced, the nickname or display name, from within the login handler settings.</word>
   <word key="discord_automation_sync_unassigned_roles" js="0">Unassigned Roles</word>
   <word key="discord_automation_sync_unassigned_roles_desc" js="0">When syncing a member's roles, we may come across roles assigned to the Discord member that are not registered to an Invision Community group. What should we do with those roles?</word>
   <word key="discord_automation_sync_limit" js="0">Limit</word>
@@ -90,6 +91,8 @@
   <word key="r__requests_manage" js="0">Can manage invite requests?</word>
   <word key="r__automation" js="0">Automation</word>
   <word key="r__automation_manage" js="0">Can manage automation settings?</word>
+  <word key="r__audit" js="0">Audit Log</word>
+  <word key="r__audit_manage" js="0">Can view audit log?</word>
   <word key="discord_invite_perm__label" js="0">Permissions</word>
   <word key="discord_invite_perm__view" js="0">Can use code</word>
   <word key="discord_invite_perm__bypass" js="0">Can bypass approval</word>
@@ -123,5 +126,10 @@
   <word key="discord_error_already_requested" js="0">You have already requested to join the server.</word>
   <word key="discord_handler_name_field" js="0">Name Field</word>
   <word key="discord_handler_name_field_desc" js="0">Select which field from Discord to use as the member's Invision Community name.</word>
+  <word key="discord_audit_id" js="0">ID</word>
+  <word key="discord_audit_action_type" js="0">Action</word>
+  <word key="discord_audit_user_id" js="0">User</word>
+  <word key="discord_audit_reason" js="0">Reason</word>
+  <word key="discord_audit_timestamp" js="0">Timestamp</word>
  </app>
 </language>

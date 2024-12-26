@@ -7,6 +7,7 @@ use Closure;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\Exceptions\DiscordException;
 use IPS\discord\Exceptions\RateLimitException;
@@ -65,6 +66,7 @@ class Api
                 'body' => $body,
                 'query' => $query,
                 'access_token_type' => $accessTokenType,
+                'context' => Context::i()->getContext(),
             ], JSON_PRETTY_PRINT), 'discord_api_request');
 
             $method = Str::upper($method);
@@ -78,6 +80,11 @@ class Api
                 ->acceptJson()
                 ->withUserAgent('DiscordForInvisionCommunity (1.0)')
                 ->asJson();
+
+            $context = Context::i()->getContext();
+            if (filled($context)) {
+                $request->withHeader('X-Audit-Log-Reason', Str::limit($context, 512));
+            }
 
             if (in_array($method, ['PUT', 'PATCH', 'POST'])) {
                 $request->withBody(json_encode($body));

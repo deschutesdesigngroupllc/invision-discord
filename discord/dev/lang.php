@@ -13,6 +13,7 @@ $lang = [
     'menu__discord_system_invites' => 'Invites',
     'menu__discord_system_config' => 'Configuration',
     'menu__discord_system_requests' => 'Requests',
+    'menu__discord_system_audit' => 'Audit Log',
 
     'module__discord_system' => 'System',
 
@@ -69,7 +70,7 @@ $lang = [
     'discord_automation' => 'Automation',
     'discord_automation_sync' => 'Sync Settings',
     'discord_automation_sync_nicknames' => 'Sync Nicknames',
-    'discord_automation_sync_nicknames_desc' => 'Keep the member\'s Discord profile name up-to-date with their Invision Community profile name.',
+    'discord_automation_sync_nicknames_desc' => 'Keep the member\'s Discord profile name up-to-date with their Invision Community profile name. You can choose which name is synced, the nickname or display name, from within the login handler settings.',
     'discord_automation_sync_unassigned_roles' => 'Unassigned Roles',
     'discord_automation_sync_unassigned_roles_desc' => 'When syncing a member\'s roles, we may come across roles assigned to the Discord member that are not registered to an Invision Community group. What should we do with those roles?',
     'discord_automation_sync_limit' => 'Limit',
@@ -104,6 +105,8 @@ $lang = [
     'r__requests_manage' => 'Can manage invite requests?',
     'r__automation' => 'Automation',
     'r__automation_manage' => 'Can manage automation settings?',
+    'r__audit' => 'Audit Log',
+    'r__audit_manage' => 'Can view audit log?',
 
     'discord_invite_perm__label' => 'Permissions',
     'discord_invite_perm__view' => 'Can use code',
@@ -145,4 +148,10 @@ $lang = [
 
     'discord_handler_name_field' => 'Name Field',
     'discord_handler_name_field_desc' => 'Select which field from Discord to use as the member\'s Invision Community name.',
+
+    'discord_audit_id' => 'ID',
+    'discord_audit_action_type' => 'Action',
+    'discord_audit_user_id' => 'User',
+    'discord_audit_reason' => 'Reason',
+    'discord_audit_timestamp' => 'Timestamp',
 ];

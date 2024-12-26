@@ -7,6 +7,7 @@ use Exception;
 use IPS\Db;
 use IPS\discord\Api\Api;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\DiscordMember;
 use IPS\discord\Enums\MemberListenerEvent;
@@ -161,7 +162,7 @@ HTML);
         <li>1. If you wish to manage your Discord server from Invision Community, select <span class="i-font-weight_bold">Add Bot to Server</span>. Follow the Discord instructions to add the bot to the server.</li>
         <li>2. If you do not wish to manage your Discord server from Invision Community and only wish to allow members to log in using Discord, disable <span class="i-font-weight_bold">Enable Server Integration</span>.</li>
         <li>3. When the Bot is added to the server, it will create a new Discord role specifically for the Bot to use. You should ensure this role is moved to the top of the role list in your Discord server settings to allow proper function.</li>
-        <li>4. Once the Discord bot has been added to the server, select it from the <span class="i-font-weight_bold">Server</span> dropdown list.</li>
+        <li>4. Once the Discord bot has been added to the server, refresh the page and select it from the <span class="i-font-weight_bold">Server</span> dropdown list.</li>
     </ol>
 </div>
 HTML);
@@ -175,6 +176,35 @@ HTML);
                 ], null, null, null, 'discord_server'));
 
                 if ($values = $form->values()) {
+                    $guildId = data_get($values, 'discord_server');
+                    $botToken = Settings::i()->discord_bot_token ?? null;
+
+                    if ((data_get($values, 'discord_server_integration') ?? false) && filled($guildId) && filled($botToken)) {
+                        $api = new Api;
+                        $bot = $api->asBot($botToken)
+                            ->throwErrors()
+                            ->request(
+                                url: 'oauth2/applications/@me',
+                            );
+
+                        $roles = Guild::getRoles(
+                            id: data_get($data, 'discord_server'),
+                            includeManaged: true
+                        ) ?? [];
+
+                        $botRole = collect($roles)->firstWhere('name', data_get($bot, 'name'));
+
+                        if (filled($botRole)) {
+                            Guild::updateGuildRoles(
+                                data: [[
+                                    'id' => data_get($botRole, 'id'),
+                                    'position' => 0,
+                                ]],
+                                id: $guildId
+                            );
+                        }
+                    }
+
                     $form->saveAsSettings($values);
 
                     return $values;
@@ -197,7 +227,7 @@ HTML);
                     return null;
                 }
 
-                $roles = Guild::getRoles(data_get($data, 'discord_server', [])) ?? [];
+                $roles = Guild::getRoles(data_get($data, 'discord_server')) ?? [];
 
                 $mappedRoles = [];
                 foreach ($roles as $role) {
@@ -317,16 +347,20 @@ HTML);
 
         // Start the sync by first performing these initial API calls to make sure the bot has access to everything it needs
         if (Request::i()->state === 'start') {
-            $guild = Guild::getGuild(query: [
-                'with_counts' => true,
-            ]);
+            Log::debug('===== DISCORD AUTOMATIC SYNC START =====', 'discord_mass_sync');
 
-            $members = Guild::getMembers();
-            $member = Guild::getMember(Settings::i()->discord_client_id);
+            Context::i()->process('AUTOMATIC SYNC: Checking permissions.', function () {
+                $guild = Guild::getGuild(query: [
+                    'with_counts' => true,
+                ]);
 
-            if (blank($guild) || blank($members) || blank($member)) {
-                throw new DiscordException('The bot does not have the appropriate permissions to perform the requested action. Please consult the documentation for assistance.');
-            }
+                $members = Guild::getMembers();
+                $member = Guild::getMember(Settings::i()->discord_client_id);
+
+                if (blank($guild) || blank($members) || blank($member)) {
+                    throw new DiscordException('The bot does not have the appropriate permissions to perform the requested action. Please consult the documentation for assistance.');
+                }
+            });
 
             // We passed so start the sync
             Output::i()->redirect(Url::internal('app=discord&module=system&controller=config')->setQueryString([
@@ -346,9 +380,9 @@ HTML);
 
                     // First iteration so set our data array with all the initial values
                     if (! is_array($data)) {
-                        $guild = Guild::getGuild(query: [
+                        $guild = Context::i()->process('AUTOMATIC SYNC: Retrieving guild information.', fn () => Guild::getGuild(query: [
                             'with_counts' => true,
-                        ]);
+                        ]));
 
                         $count = data_get($guild, 'approximate_member_count');
                         $ownerId = data_get($guild, 'owner_id');
@@ -363,7 +397,7 @@ HTML);
                             'assignments' => Utils::getRoleAssignments(),
                         ];
 
-                        Log::debug('Mass sync start: '.json_encode($data, JSON_PRETTY_PRINT));
+                        Log::debug('Mass sync start: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
 
                         return [$data, Member::loggedIn()->language()->addToStack('discord_sync_setup'), 1];
                     }
@@ -373,10 +407,11 @@ HTML);
 
                     // Get all the discord members for the current iteration using the after query parameter
                     $limit = Settings::i()->discord_automation_sync_limit ?: 1000;
-                    $members = Guild::getMembers(query: [
+                    $after = data_get($data, 'last_checked_id', 0);
+                    $members = Context::i()->process("AUTOMATIC SYNC: Retrieving members from guild. Limit: $limit, After: $after", fn () => Guild::getMembers(query: [
                         'limit' => $limit,
-                        'after' => data_get($data, 'last_checked_id', 0),
-                    ]);
+                        'after' => $after,
+                    ]));
 
                     // Loop through all the discord members
                     foreach ($members as $user) {
@@ -424,7 +459,7 @@ HTML);
                         // If we have something to update
                         if (filled($payload)) {
                             // Update the member with the new data
-                            $response = Guild::updateMember($member, $payload);
+                            $response = Context::i()->process("AUTOMATIC SYNC: Updating $member->name's account.", fn () => Guild::updateMember($member, $payload));
 
                             // Increment our sync count
                             if (filled($response)) {
@@ -439,7 +474,7 @@ HTML);
 
                     // If we do not have any members or the API has returned fewer members than the limit, we should be done
                     if (is_null($members) || count($members) < $limit) {
-                        Log::debug('Mass sync finish: '.json_encode($data, JSON_PRETTY_PRINT));
+                        Log::debug('Mass sync finish: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
 
                         return null;
                     }
@@ -453,6 +488,8 @@ HTML);
                     return [$data, $message, $progress];
                 },
                 finished: function () {
+                    Log::debug('===== DISCORD AUTOMATIC SYNC FINISHED =====', 'discord_mass_sync');
+
                     Output::i()->redirect(Url::internal('app=discord&module=system&controller=config')->setQueryString([
                         'do' => 'sync',
                         'state' => 'done',
