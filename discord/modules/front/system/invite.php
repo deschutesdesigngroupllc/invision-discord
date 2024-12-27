@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use IPS\DateTime;
 use IPS\discord\Action;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\Exceptions\DiscordException;
 use IPS\discord\Invite as InviteModel;
@@ -163,7 +164,7 @@ class invite extends Controller
             throw new DiscordException('You must request approval to accept this invite.');
         }
 
-        $result = Action::add($this->member);
+        $result = Context::i()->process("INVITE: {$this->member->name} accepting invite request.", fn () => Action::add($this->member));
 
         if (! $result) {
             Output::i()->redirect(Url::internal(''), 'discord_invite_failed');

@@ -2,6 +2,9 @@
 
 namespace IPS\discord\extensions\core\LoginHandler;
 
+use IPS\discord\Action;
+use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\Helpers\Form\Select;
 use IPS\Http\Url;
 use IPS\Login;
@@ -9,6 +12,7 @@ use IPS\Login\Exception;
 use IPS\Login\Handler;
 use IPS\Login\Handler\ButtonHandler;
 use IPS\Member;
+use Throwable;
 
 use function defined;
 
@@ -185,5 +189,21 @@ class Discord extends Handler\OAuth2
         }
 
         return array_merge($firstPart, $newFields, $secondPart);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function completeLink(Member $member, mixed $details): void
+    {
+        parent::completeLink($member, $details);
+
+        Context::i()->process("HANDLER COMPLETE LINK: Syncing $member->name's account.", function () use ($member) {
+            $connected = Guild::getMember($member);
+
+            if (filled($connected)) {
+                Action::sync($member);
+            }
+        });
     }
 }
