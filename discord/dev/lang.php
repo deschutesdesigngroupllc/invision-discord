@@ -77,6 +77,8 @@ $lang = [
     'discord_automation_sync_limit_desc' => 'How many records should we sync at a time? The lower the number, the longer the process will take. NOTE: The Discord application has rate limit handling built in and will automatically recover if met with a rate limit exception.',
     'discord_automation_sync_member_events' => 'Member Sync Events',
     'discord_automation_sync_member_events_desc' => 'The member events that should fire a sync.',
+    'discord_automation_sync_kick_disassociate' => 'Kick On Disassociation',
+    'discord_automation_sync_kick_disassociate_desc' => 'When a member disconnects their Discord account from Invision Community, kick them from the server.',
 
     'discord_confirm_clear' => 'Clear',
     'discord_confirm_clear_title' => 'Clear Data',
@@ -154,4 +156,8 @@ $lang = [
     'discord_audit_user_id' => 'User',
     'discord_audit_reason' => 'Reason',
     'discord_audit_timestamp' => 'Timestamp',
+
+    'discord_member_history_add' => 'Added to Discord server by %s.',
+    'discord_member_history_remove' => 'Removed from Discord server by %s.',
+    'discord_member_history_sync' => 'Synced Discord account.',
 ];

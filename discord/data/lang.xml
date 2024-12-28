@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10021">
+ <app key="discord" version="10022">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -68,6 +68,8 @@
   <word key="discord_automation_sync_limit_desc" js="0">How many records should we sync at a time? The lower the number, the longer the process will take. NOTE: The Discord application has rate limit handling built in and will automatically recover if met with a rate limit exception.</word>
   <word key="discord_automation_sync_member_events" js="0">Member Sync Events</word>
   <word key="discord_automation_sync_member_events_desc" js="0">The member events that should fire a sync.</word>
+  <word key="discord_automation_sync_kick_disassociate" js="0">Kick On Disassociation</word>
+  <word key="discord_automation_sync_kick_disassociate_desc" js="0">When a member disconnects their Discord account from Invision Community, kick them from the server.</word>
   <word key="discord_confirm_clear" js="0">Clear</word>
   <word key="discord_confirm_clear_title" js="0">Clear Data</word>
   <word key="discord_confirm_clear_message" js="0">Are you sure you wish to clear all your Discord settings? This will reset all settings to the initial default factory state. This cannot be undone. This will also deactivate your current license key.</word>
@@ -131,5 +133,8 @@
   <word key="discord_audit_user_id" js="0">User</word>
   <word key="discord_audit_reason" js="0">Reason</word>
   <word key="discord_audit_timestamp" js="0">Timestamp</word>
+  <word key="discord_member_history_add" js="0">Added to Discord server by %s.</word>
+  <word key="discord_member_history_remove" js="0">Removed from Discord server by %s.</word>
+  <word key="discord_member_history_sync" js="0">Synced Discord account.</word>
  </app>
 </language>

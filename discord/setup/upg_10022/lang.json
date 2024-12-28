@@ -1,0 +1,18 @@
+{
+    "normal": {
+        "added": [
+            "discord_automation_sync_kick_disassociate",
+            "discord_automation_sync_kick_disassociate_desc",
+            "discord_member_history_add",
+            "discord_member_history_remove",
+            "discord_member_history_sync"
+        ],
+        "edited": [],
+        "removed": []
+    },
+    "js": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    }
+}

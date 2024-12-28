@@ -61,7 +61,7 @@ class config extends Controller
     <div class="i-margin-top_1">Please enter the license key provided to you by Deschutes Design Group LLC. If you need to access or manage your license, you can log in to your account anytime at <a href="https://store.deschutesdesigngroup.com/billing" target="_blank">https://store.deschutesdesigngroup.com/billing</a>.</div>
 </div>
 HTML);
-                $form->add(new Form\Text('discord_license_key', Settings::i()->discord_license_key ?: null, true, [], function ($value) {
+                $form->add(new Form\Text('discord_license_key', Settings::i()->discord_license_key ?? null, true, [], function ($value) {
                     if ($value === Settings::i()->discord_license_key) {
                         return;
                     }
@@ -120,7 +120,7 @@ HTML);
                 $form->add(new Form\Text('discord_client_secret', $settings['client_secret'], true, [
                     'disabled' => true,
                 ]));
-                $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?: null, true, [], function ($botToken) {
+                $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?? null, true, [], function ($botToken) {
                     try {
                         $api = new Api;
                         $api->asBot($botToken)
@@ -167,10 +167,10 @@ HTML);
 </div>
 HTML);
 
-                $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?: true, true, [
+                $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?? true, true, [
                     'togglesOn' => ['discord_server'],
                 ]));
-                $form->add(new Form\Select('discord_server', Settings::i()->discord_server ?: null, true, [
+                $form->add(new Form\Select('discord_server', Settings::i()->discord_server ?? null, true, [
                     'multiple' => false,
                     'options' => $mappedGuilds,
                 ], null, null, null, 'discord_server'));
@@ -243,7 +243,7 @@ HTML);
 </div>
 HTML);
 
-                $form->add(new Form\Select('discord_role', Settings::i()->discord_role ?: null, true, [
+                $form->add(new Form\Select('discord_role', Settings::i()->discord_role ?? null, true, [
                     'multiple' => false,
                     'options' => $mappedRoles,
                 ]));
@@ -406,7 +406,7 @@ HTML);
                     $data['iterations']++;
 
                     // Get all the discord members for the current iteration using the after query parameter
-                    $limit = Settings::i()->discord_automation_sync_limit ?: 1000;
+                    $limit = Settings::i()->discord_automation_sync_limit ?? 1000;
                     $after = data_get($data, 'last_checked_id', 0);
                     $members = Context::i()->process("AUTOMATIC SYNC: Retrieving members from guild. Limit: $limit, After: $after", fn () => Guild::getMembers(query: [
                         'limit' => $limit,

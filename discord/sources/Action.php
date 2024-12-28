@@ -27,6 +27,12 @@ class Action
             return false;
         }
 
+        $member->logHistory(
+            app: 'discord',
+            type: 'add',
+            by: Member::loggedIn()
+        );
+
         if ($shouldSync) {
             Action::sync($member);
         }
@@ -42,6 +48,12 @@ class Action
     {
         Guild::removeMember($member);
 
+        $member->logHistory(
+            app: 'discord',
+            type: 'remove',
+            by: Member::loggedIn()
+        );
+
         return true;
     }
 
@@ -49,7 +61,7 @@ class Action
      * @throws Throwable
      * @throws ConnectionException
      */
-    public static function sync(Member $member, ?array $groupsIds = null, bool $ignoreRoles = false): bool
+    public static function sync(Member $member, ?array $groupsIds = null, bool $ignoreRoles = false, bool $removeBaseRole = false): bool
     {
         $data = [];
         if (Settings::i()->discord_automation_sync_nicknames) {
@@ -57,7 +69,11 @@ class Action
         }
 
         if (! $ignoreRoles) {
-            $roles = Utils::computeRolesToSync($member, $groupsIds);
+            $roles = Utils::computeRolesToSync(
+                member: $member,
+                groupsIds: $groupsIds,
+                removeBaseRole: $removeBaseRole
+            );
 
             $data['roles'] = $roles;
         }
@@ -71,6 +87,15 @@ class Action
         if (blank($response)) {
             return false;
         }
+
+        $member->logHistory(
+            app: 'discord',
+            type: 'sync',
+            extra: [
+                'data' => $data,
+            ],
+            by: Member::loggedIn()
+        );
 
         return true;
     }

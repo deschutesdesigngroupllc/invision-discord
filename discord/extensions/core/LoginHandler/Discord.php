@@ -12,6 +12,7 @@ use IPS\Login\Exception;
 use IPS\Login\Handler;
 use IPS\Login\Handler\ButtonHandler;
 use IPS\Member;
+use IPS\Settings;
 use Throwable;
 
 use function defined;
@@ -205,5 +206,27 @@ class Discord extends Handler\OAuth2
                 Action::sync($member);
             }
         });
+    }
+
+    public function disassociate(?Member $member = null): void
+    {
+        Context::i()->process("HANDLER DISASSOCIATE: Removing $member->name's roles.", function () use ($member) {
+            $member = $member ?? Member::loggedIn();
+            $connected = Guild::getMember($member);
+
+            if (filled($connected)) {
+                if (Settings::i()->discord_automation_sync_kick_disassociate ?? false) {
+                    Action::remove($member);
+                } else {
+                    Action::sync(
+                        member: $member,
+                        groupsIds: [],
+                        removeBaseRole: true
+                    );
+                }
+            }
+        });
+
+        parent::disassociate($member);
     }
 }

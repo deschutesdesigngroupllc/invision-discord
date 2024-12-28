@@ -2,6 +2,7 @@
 <build>
  <module key="admin/system"><![CDATA[{"default_controller":"config","protected":0,"default":1}]]></module>
  <module key="front/system"><![CDATA[{"default_controller":"","protected":0,"default":0}]]></module>
+ <setting key="discord_automation_sync_kick_disassociate"><![CDATA[{"key":"discord_automation_sync_kick_disassociate","default":""}]]></setting>
  <setting key="discord_automation_sync_limit"><![CDATA[{"key":"discord_automation_sync_limit","default":"1000"}]]></setting>
  <setting key="discord_automation_sync_member_events"><![CDATA[{"key":"discord_automation_sync_member_events","default":"[\"login\",\"profile_update\",\"spammer\",\"delete\"]"}]]></setting>
  <setting key="discord_automation_sync_nicknames"><![CDATA[{"key":"discord_automation_sync_nicknames","default":"1"}]]></setting>

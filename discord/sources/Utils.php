@@ -23,7 +23,7 @@ class Utils
         return $result;
     }
 
-    public static function computeRolesToSync(Member $member, ?array $groupsIds = null, ?array $existingRoles = null): array
+    public static function computeRolesToSync(Member $member, ?array $groupsIds = null, ?array $existingRoles = null, bool $removeBaseRole = false): array
     {
         $finalRoles = collect();
 
@@ -36,7 +36,7 @@ class Utils
         $groupRoles = Utils::getRoleAssignments();
 
         // What to do with unassigned roles
-        $unassignedRolesAction = Settings::i()->discord_automation_sync_unassigned_roles ?: 'remove';
+        $unassignedRolesAction = Settings::i()->discord_automation_sync_unassigned_roles ?? 'remove';
 
         // If we want to keep any roles they are assigned that are not assigned to an IC group
         if ($unassignedRolesAction === 'keep') {
@@ -61,6 +61,14 @@ class Utils
 
         // Now push on the roles we calculated above
         $finalRoles->push(...$memberGroupRoles);
+
+        // If we are removing the base role
+        if ($removeBaseRole) {
+            // Remove it here. We don't prevent it from being initially added because the role will already exist
+            // on the member's account and because it is not assigned to a group, it will remain in the collection
+            // regardless.
+            $finalRoles = $finalRoles->reject(fn ($id) => $id === Settings::i()->discord_role);
+        }
 
         return $finalRoles->flatten()->filter()->unique()->values()->toArray();
     }
