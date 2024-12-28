@@ -210,8 +210,8 @@ class Discord extends Handler\OAuth2
 
     public function disassociate(?Member $member = null): void
     {
+        $member = $member ?? Member::loggedIn();
         Context::i()->process("HANDLER DISASSOCIATE: Removing $member->name's roles.", function () use ($member) {
-            $member = $member ?? Member::loggedIn();
             $connected = Guild::getMember($member);
 
             if (filled($connected)) {
