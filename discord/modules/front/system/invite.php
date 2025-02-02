@@ -182,16 +182,6 @@ class invite extends Controller
      */
     private function runChecks(): void
     {
-        if (is_null($this->member->member_id)) {
-            throw new DiscordException($this->member->language()->addToStack('discord_error_must_be_logged_in'));
-        }
-
-        if (blank(Discord::getProfile($this->member))) {
-            throw new DiscordException($this->member->language()->addToStack('discord_error_logged_in_with_discord', true, [
-                'sprintf' => Settings::i()->board_name ?? 'the website',
-            ]));
-        }
-
         if (! $id = IpsRequest::i()->code) {
             throw new DiscordException($this->member->language()->addToStack('discord_error_no_invite_code'));
         }
@@ -200,6 +190,16 @@ class invite extends Controller
             $this->invite = InviteModel::load($id);
         } catch (OutOfRangeException $e) {
             throw new DiscordException($this->member->language()->addToStack('discord_error_invite_code_invalid'));
+        }
+
+        if (is_null($this->member->member_id)) {
+            throw new DiscordException($this->member->language()->addToStack('discord_error_must_be_logged_in'));
+        }
+
+        if (blank(Discord::getProfile($this->member))) {
+            throw new DiscordException($this->member->language()->addToStack('discord_error_logged_in_with_discord', true, [
+                'sprintf' => Settings::i()->board_name ?? 'the website',
+            ]));
         }
 
         if (! $this->invite->can('view')) {
