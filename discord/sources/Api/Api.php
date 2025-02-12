@@ -7,6 +7,7 @@ use Closure;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\Exceptions\DiscordException;
 use IPS\discord\Exceptions\RateLimitException;
@@ -21,6 +22,8 @@ class Api
 {
     protected static string $baseUrl = 'https://discord.com/api/';
 
+    protected bool $alwaysThrowError = false;
+
     protected ?string $botToken = null;
 
     protected Member $member;
@@ -32,9 +35,9 @@ class Api
     /**
      * @throws Throwable
      */
-    public function request(string $url, string $method = 'GET', array $body = [], ?array $query = null, bool $alwaysThrow = false, bool $mergeMemberAccessToken = false): mixed
+    public function request(string $url, string $method = 'GET', array $body = [], ?array $query = null, bool $mergeMemberAccessToken = false): mixed
     {
-        return $this->withRateLimitHandler(function () use ($url, $method, $body, $query, $alwaysThrow, $mergeMemberAccessToken) {
+        return $this->withRateLimitHandler(function () use ($url, $method, $body, $query, $mergeMemberAccessToken) {
             $accessTokenType = match (true) {
                 $this->requestAsBot => 'Bot',
                 default => 'Bearer'
@@ -63,6 +66,7 @@ class Api
                 'body' => $body,
                 'query' => $query,
                 'access_token_type' => $accessTokenType,
+                'context' => Context::i()->getContext(),
             ], JSON_PRETTY_PRINT), 'discord_api_request');
 
             $method = Str::upper($method);
@@ -76,6 +80,11 @@ class Api
                 ->acceptJson()
                 ->withUserAgent('DiscordForInvisionCommunity (1.0)')
                 ->asJson();
+
+            $context = Context::i()->getContext();
+            if (filled($context)) {
+                $request->withHeader('X-Audit-Log-Reason', Str::limit($context, 512));
+            }
 
             if (in_array($method, ['PUT', 'PATCH', 'POST'])) {
                 $request->withBody(json_encode($body));
@@ -100,13 +109,16 @@ class Api
             }
 
             if (! $response->successful()) {
-                $message = data_get($data, 'message') ?? 'There was an error while performing a request to the Discord API. Please try again.';
                 $data = null;
 
-                throw_if($response->serverError() || $alwaysThrow, new DiscordException($message));
+                $exception = DiscordException::fromApiRequest($request, $response);
+
+                Log::log($exception, 'discord_api');
+
+                throw_if($response->serverError() || $this->alwaysThrowError, $exception);
             }
 
-            if ($response->successful() && is_null($data)) {
+            if ($response->successful() && blank($data)) {
                 $data = true;
             }
 
@@ -150,6 +162,13 @@ class Api
     {
         $this->requestAsBot = true;
         $this->botToken = $token ?? Settings::i()->discord_bot_token;
+
+        return $this;
+    }
+
+    public function throwErrors(bool $throwErrors = true): static
+    {
+        $this->alwaysThrowError = $throwErrors;
 
         return $this;
     }

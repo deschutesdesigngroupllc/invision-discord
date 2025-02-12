@@ -1,0 +1,23 @@
+{
+    "normal": {
+        "added": [
+            "menu__discord_system_audit",
+            "r__audit",
+            "r__audit_manage",
+            "discord_audit_id",
+            "discord_audit_action_type",
+            "discord_audit_user_id",
+            "discord_audit_reason",
+            "discord_audit_timestamp"
+        ],
+        "edited": [
+            "discord_automation_sync_nicknames_desc"
+        ],
+        "removed": []
+    },
+    "js": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    }
+}

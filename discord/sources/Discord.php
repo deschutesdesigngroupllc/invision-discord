@@ -9,11 +9,10 @@ use IPS\discord\extensions\core\LoginHandler\Discord as DiscordHandler;
 use IPS\Login\Exception;
 use IPS\Login\Handler;
 use IPS\Member;
-use IPS\Patterns\Singleton;
 use IPS\Settings;
 use Throwable;
 
-class Discord extends Singleton
+class Discord
 {
     public static array $botPermissions = [
         'CREATE_INSTANT_INVITE' => 0x00000001,
@@ -83,7 +82,7 @@ class Discord extends Singleton
             && Settings::i()->discord_client_secret;
 
         if (! $ignoreLicenseKey) {
-            $results = $results && License::i()->active();
+            $results = $results && License::active();
         }
 
         if (! $ignoreBotToken) {

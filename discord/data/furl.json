@@ -2,8 +2,20 @@
     "topLevel": "",
     "pages": {
         "discord_invite": {
-            "friendly": "discord\/invite\/{@code}",
+            "friendly": "discord\/invite\/{#code}-{?}",
             "real": "app=discord&module=system&controller=invite"
+        },
+        "discord_invite_request": {
+            "friendly": "discord\/invite\/request\/{#code}-{?}",
+            "real": "app=discord&module=system&controller=invite&do=request"
+        },
+        "discord_invite_request_cancel": {
+            "friendly": "discord\/invite\/request\/cancel\/{#code}-{?}",
+            "real": "app=discord&module=system&controller=invite&do=request&do=cancel"
+        },
+        "discord_invite_accept": {
+            "friendly": "discord\/invite\/accept\/{#code}-{?}",
+            "real": "app=discord&module=system&controller=invite&do=accept"
         }
     }
 }

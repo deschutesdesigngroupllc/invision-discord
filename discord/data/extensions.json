@@ -11,6 +11,9 @@
         },
         "MemberACPProfileBlocks": {
             "Discord": "IPS\\discord\\extensions\\core\\MemberACPProfileBlocks\\Discord"
+        },
+        "MemberHistory": {
+            "Discord": "IPS\\discord\\extensions\\core\\MemberHistory\\Discord"
         }
     }
 }

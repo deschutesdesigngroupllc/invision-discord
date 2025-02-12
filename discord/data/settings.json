@@ -1,5 +1,9 @@
 [
     {
+        "key": "discord_automation_sync_kick_disassociate",
+        "default": ""
+    },
+    {
         "key": "discord_automation_sync_limit",
         "default": "1000"
     },

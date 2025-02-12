@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\DateTime;
 use IPS\discord\Action;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\InviteRequest;
 use IPS\Dispatcher;
@@ -104,7 +105,7 @@ class requests extends Controller
         $member = Member::load($request->member_id);
 
         if ($member->member_id) {
-            $result = Action::add($member);
+            $result = Context::i()->process("INVITE: Approving $member->name's invite request.", fn () => Action::add($member));
 
             if (! $result) {
                 Output::i()->redirect(Url::internal('app=discord&module=system&controller=requests'), 'discord_invites_requests_failed');

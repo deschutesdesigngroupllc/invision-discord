@@ -23,6 +23,8 @@ if (! defined('\IPS\SUITE_UNIQUE_KEY')) {
 
 class automation extends Controller
 {
+    public static bool $csrfProtected = true;
+
     /**
      * @throws DiscordException
      * @throws ConnectionException
@@ -44,20 +46,21 @@ class automation extends Controller
         $form = new Form;
 
         $form->addHeader('discord_automation_sync');
-        $form->add(new Form\YesNo('discord_automation_sync_nicknames', Settings::i()->discord_automation_sync_nicknames ?: true, true));
-        $form->add(new Form\Select('discord_automation_sync_unassigned_roles', Settings::i()->discord_automation_sync_unassigned_roles ?: null, true, [
+        $form->add(new Form\YesNo('discord_automation_sync_nicknames', Settings::i()->discord_automation_sync_nicknames ?? true, true));
+        $form->add(new Form\Select('discord_automation_sync_unassigned_roles', Settings::i()->discord_automation_sync_unassigned_roles ?? null, true, [
             'options' => [
                 'keep' => 'Keep Roles Assigned To User',
                 'remove' => 'Remove Roles From User',
             ],
         ]));
-        $form->add(new Form\Text('discord_automation_sync_limit', Settings::i()->discord_automation_sync_limit ?: 1000, true));
+        $form->add(new Form\Text('discord_automation_sync_limit', Settings::i()->discord_automation_sync_limit ?? 1000, true));
         $form->add(new Form\Select('discord_automation_sync_member_events', json_decode(Settings::i()->discord_automation_sync_member_events ?? '') ?? null, true, [
             'multiple' => true,
             'options' => collect(MemberListenerEvent::cases())
                 ->mapWithKeys(fn (MemberListenerEvent $event) => [$event->value => $event->getLabel()])
                 ->toArray(),
         ]));
+        $form->add(new Form\YesNo('discord_automation_sync_kick_disassociate', Settings::i()->discord_automation_sync_kick_disassociate ?? true, true));
 
         if ($values = $form->values()) {
             if ($memberEvents = data_get($values, 'discord_automation_sync_member_events')) {

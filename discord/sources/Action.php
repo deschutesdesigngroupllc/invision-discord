@@ -5,11 +5,10 @@ namespace IPS\discord;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\discord\Api\Guild;
 use IPS\Member;
-use IPS\Patterns\Singleton;
 use IPS\Settings;
 use Throwable;
 
-class Action extends Singleton
+class Action
 {
     /**
      * @throws Throwable
@@ -28,6 +27,12 @@ class Action extends Singleton
             return false;
         }
 
+        $member->logHistory(
+            app: 'discord',
+            type: 'add',
+            by: Member::loggedIn()
+        );
+
         if ($shouldSync) {
             Action::sync($member);
         }
@@ -43,6 +48,12 @@ class Action extends Singleton
     {
         Guild::removeMember($member);
 
+        $member->logHistory(
+            app: 'discord',
+            type: 'remove',
+            by: Member::loggedIn()
+        );
+
         return true;
     }
 
@@ -50,7 +61,7 @@ class Action extends Singleton
      * @throws Throwable
      * @throws ConnectionException
      */
-    public static function sync(Member $member, ?array $groupsIds = null, bool $ignoreRoles = false): bool
+    public static function sync(Member $member, ?array $groupsIds = null, bool $ignoreRoles = false, bool $removeBaseRole = false): bool
     {
         $data = [];
         if (Settings::i()->discord_automation_sync_nicknames) {
@@ -58,7 +69,11 @@ class Action extends Singleton
         }
 
         if (! $ignoreRoles) {
-            $roles = Utils::computeRolesToSync($member, $groupsIds);
+            $roles = Utils::computeRolesToSync(
+                member: $member,
+                groupsIds: $groupsIds,
+                removeBaseRole: $removeBaseRole
+            );
 
             $data['roles'] = $roles;
         }
@@ -72,6 +87,15 @@ class Action extends Singleton
         if (blank($response)) {
             return false;
         }
+
+        $member->logHistory(
+            app: 'discord',
+            type: 'sync',
+            extra: [
+                'data' => $data,
+            ],
+            by: Member::loggedIn()
+        );
 
         return true;
     }

@@ -9,6 +9,7 @@ use IPS\Helpers\Form\Date;
 use IPS\Helpers\Form\Text;
 use IPS\Helpers\Form\YesNo;
 use IPS\Http\Url;
+use IPS\Http\Url\Friendly;
 use IPS\Node\Model;
 use IPS\Node\Permissions;
 use IPS\Settings;
@@ -118,7 +119,7 @@ class Invite extends Model implements Permissions
     {
         $expiration = data_get($values, 'discord_invites_expiration');
 
-        if ($expiration != -1 && $expiration instanceof DateTime) {
+        if ($expiration instanceof DateTime) {
             data_set($values, 'discord_invites_expiration', $expiration->getTimestamp());
         }
 
@@ -145,8 +146,6 @@ class Invite extends Model implements Permissions
 
     public function url(): Url|string|null
     {
-        return Url::internal('app=discord&module=system&controller=invite', 'front', 'discord_invite')->setQueryString([
-            'code' => $this->code,
-        ]);
+        return Url::internal("app=discord&module=system&controller=invite&code=$this->id", 'front', 'discord_invite', Friendly::seoTitle($this->code));
     }
 }

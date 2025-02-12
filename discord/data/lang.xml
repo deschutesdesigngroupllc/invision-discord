@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10016">
+ <app key="discord" version="10024">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -10,6 +10,7 @@
   <word key="menu__discord_system_invites" js="0">Invites</word>
   <word key="menu__discord_system_config" js="0">Configuration</word>
   <word key="menu__discord_system_requests" js="0">Requests</word>
+  <word key="menu__discord_system_audit" js="0">Audit Log</word>
   <word key="module__discord_system" js="0">System</word>
   <word key="discord_license_key" js="0">License Key</word>
   <word key="discord_license_key_desc" js="0">A valid license key is required to use this application.</word>
@@ -25,6 +26,7 @@
   <word key="discord_invite_success" js="0">You have successfully joined the server.</word>
   <word key="discord_invite_failed" js="0">We were unable to add you to the server. Please contact an administrator.</word>
   <word key="discord_invite_approval_requested" js="0">Your request to join the server has been submitted.</word>
+  <word key="discord_invite_approval_requested_cancel" js="0">Your request has been cancelled.</word>
   <word key="discord_invites_requests" js="0">Invite Requests</word>
   <word key="discord_invites_requests_member_id" js="0">Member</word>
   <word key="discord_invites_requests_submitted_at" js="0">Submitted</word>
@@ -59,13 +61,15 @@
   <word key="discord_automation" js="0">Automation</word>
   <word key="discord_automation_sync" js="0">Sync Settings</word>
   <word key="discord_automation_sync_nicknames" js="0">Sync Nicknames</word>
-  <word key="discord_automation_sync_nicknames_desc" js="0">Keep the member's Discord profile name up-to-date with their Invision Community profile name.</word>
+  <word key="discord_automation_sync_nicknames_desc" js="0">Keep the member's Discord profile name up-to-date with their Invision Community profile name. You can choose which name is synced, the nickname or display name, from within the login handler settings.</word>
   <word key="discord_automation_sync_unassigned_roles" js="0">Unassigned Roles</word>
   <word key="discord_automation_sync_unassigned_roles_desc" js="0">When syncing a member's roles, we may come across roles assigned to the Discord member that are not registered to an Invision Community group. What should we do with those roles?</word>
   <word key="discord_automation_sync_limit" js="0">Limit</word>
   <word key="discord_automation_sync_limit_desc" js="0">How many records should we sync at a time? The lower the number, the longer the process will take. NOTE: The Discord application has rate limit handling built in and will automatically recover if met with a rate limit exception.</word>
   <word key="discord_automation_sync_member_events" js="0">Member Sync Events</word>
   <word key="discord_automation_sync_member_events_desc" js="0">The member events that should fire a sync.</word>
+  <word key="discord_automation_sync_kick_disassociate" js="0">Kick On Disassociation</word>
+  <word key="discord_automation_sync_kick_disassociate_desc" js="0">When a member disconnects their Discord account from Invision Community, kick them from the server.</word>
   <word key="discord_confirm_clear" js="0">Clear</word>
   <word key="discord_confirm_clear_title" js="0">Clear Data</word>
   <word key="discord_confirm_clear_message" js="0">Are you sure you wish to clear all your Discord settings? This will reset all settings to the initial default factory state. This cannot be undone. This will also deactivate your current license key.</word>
@@ -89,6 +93,8 @@
   <word key="r__requests_manage" js="0">Can manage invite requests?</word>
   <word key="r__automation" js="0">Automation</word>
   <word key="r__automation_manage" js="0">Can manage automation settings?</word>
+  <word key="r__audit" js="0">Audit Log</word>
+  <word key="r__audit_manage" js="0">Can view audit log?</word>
   <word key="discord_invite_perm__label" js="0">Permissions</word>
   <word key="discord_invite_perm__view" js="0">Can use code</word>
   <word key="discord_invite_perm__bypass" js="0">Can bypass approval</word>
@@ -105,5 +111,30 @@
   <word key="frontnavigation_discord" js="0">Discord Invite</word>
   <word key="discord_default_invite_code" js="0">Default Invite Code</word>
   <word key="discord_default_invite_code_desc" js="0">If set, the Invision Community menu link will redirect the user to use this invite code.</word>
+  <word key="discord_request_approval" js="0">Request Approval</word>
+  <word key="discord_request_approval_cancel" js="0">Cancel Request</word>
+  <word key="discord_accept_invite" js="0">Accept Invite</word>
+  <word key="discord_invite_cancel" js="0">Cancel</word>
+  <word key="discord_invite_header" js="0">Join %s's Discord Server</word>
+  <word key="discord_invite_expires" js="0">Expires</word>
+  <word key="discord_invite_online" js="0">online</word>
+  <word key="discord_invite_members" js="0">{!#[1:member][?:members]}</word>
+  <word key="discord_error_must_be_logged_in" js="0">You must be logged in to join our server.</word>
+  <word key="discord_error_logged_in_with_discord" js="0">Please login to %s with Discord before trying to join our server.</word>
+  <word key="discord_error_no_invite_code" js="0">No invite code provided.</word>
+  <word key="discord_error_invite_code_invalid" js="0">The invite code provided is not valid.</word>
+  <word key="discord_error_invite_code_permission" js="0">You do not have permission to use this invite code.</word>
+  <word key="discord_error_already_member" js="0">You are already a member of our server.</word>
+  <word key="discord_error_already_requested" js="0">You have already requested to join the server.</word>
+  <word key="discord_handler_name_field" js="0">Name Field</word>
+  <word key="discord_handler_name_field_desc" js="0">Select which field from Discord to use as the member's Invision Community name.</word>
+  <word key="discord_audit_id" js="0">ID</word>
+  <word key="discord_audit_action_type" js="0">Action</word>
+  <word key="discord_audit_user_id" js="0">User</word>
+  <word key="discord_audit_reason" js="0">Reason</word>
+  <word key="discord_audit_timestamp" js="0">Timestamp</word>
+  <word key="discord_member_history_add" js="0">Added to Discord server by %s.</word>
+  <word key="discord_member_history_remove" js="0">Removed from Discord server by %s.</word>
+  <word key="discord_member_history_sync" js="0">Synced Discord account.</word>
  </app>
 </language>

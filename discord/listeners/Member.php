@@ -9,6 +9,7 @@ use IPS\Content\Reaction;
 use IPS\Db;
 use IPS\discord\Action;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\Enums\MemberListenerEvent;
 use IPS\Events\ListenerType\MemberListenerType;
@@ -48,7 +49,7 @@ class Member extends MemberListenerType
         }
 
         if (Guild::getMember($member)) {
-            Action::sync($member);
+            Context::i()->process("LISTENER: Running onLogin for $member->name.", fn () => Action::sync($member));
         }
     }
 
@@ -66,7 +67,7 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::PROFILE_UPDATE->value, $events)) {
+        if (! in_array(MemberListenerEvent::PROFILE_UPDATE->value ?? [], $events)) {
             return;
         }
 
@@ -77,17 +78,19 @@ class Member extends MemberListenerType
             $groups = $groups->merge(collect(explode(',', $others)));
         }
 
-        match (true) {
-            ! is_null($groups) => Action::sync(
-                member: $member,
-                groupsIds: $groups->filter()->unique()->toArray()
-            ),
-            array_key_exists('name', $changes) => Action::sync(
-                member: $member,
-                ignoreRoles: true
-            ),
-            default => null
-        };
+        Context::i()->process("LISTENER: Running onProfileUpdate for $member->name.", function () use ($member, $groups, $changes) {
+            match (true) {
+                ! is_null($groups) => Action::sync(
+                    member: $member,
+                    groupsIds: $groups->filter()->unique()->toArray()
+                ),
+                array_key_exists('name', $changes) => Action::sync(
+                    member: $member,
+                    ignoreRoles: true
+                ),
+                default => null
+            };
+        });
     }
 
     /**
@@ -102,11 +105,11 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::SPAMMER->value, $events)) {
+        if (! in_array(MemberListenerEvent::SPAMMER->value ?? [], $events)) {
             return;
         }
 
-        Action::remove($member);
+        Context::i()->process("LISTENER: Running onSetAsSpammer for $member->name.", fn () => Action::remove($member));
     }
 
     public function onUnSetAsSpammer(MemberClass $member): void {}
@@ -125,11 +128,11 @@ class Member extends MemberListenerType
 
         $events = json_decode(Settings::i()->discord_automation_sync_member_events ?? '', true);
 
-        if (! in_array(MemberListenerEvent::DELETE->value, $events)) {
+        if (! in_array(MemberListenerEvent::DELETE->value ?? [], $events)) {
             return;
         }
 
-        Action::remove($member);
+        Context::i()->process("LISTENER: Running onDelete for $member->name.", fn () => Action::remove($member));
     }
 
     public function onEmailChange(MemberClass $member, string $new, string $old): void {}

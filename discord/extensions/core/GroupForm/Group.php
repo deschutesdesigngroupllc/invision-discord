@@ -2,8 +2,8 @@
 
 namespace IPS\discord\extensions\core\GroupForm;
 
-use Illuminate\Http\Client\ConnectionException;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\Extensions\GroupFormAbstract;
 use IPS\Helpers\Form;
 use IPS\Member\Group as SystemGroup;
@@ -21,11 +21,10 @@ class Group extends GroupFormAbstract
 {
     /**
      * @throws Throwable
-     * @throws ConnectionException
      */
     public function process(Form $form, SystemGroup $group): void
     {
-        $roles = Guild::getRoles();
+        $roles = Context::i()->process('GROUP ACP PROFILE: Retrieving roles.', fn () => Guild::getRoles());
 
         $mappedRoles = [];
         foreach ($roles as $role) {
@@ -34,7 +33,7 @@ class Group extends GroupFormAbstract
 
         $roles = json_decode(Settings::i()->discord_group_roles ?? '', true);
 
-        $form->add(new Form\Select('group_discord_role_id', data_get($roles, $group->g_id, -1) ?? -1, true, [
+        $form->add(new Form\Select('group_discord_role_id', data_get($roles, $group->g_id) ?? -1, true, [
             'multiple' => true,
             'options' => $mappedRoles,
             'unlimited' => -1,

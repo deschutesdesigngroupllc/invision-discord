@@ -36,7 +36,7 @@ class Guild extends Api
      * @throws Throwable
      * @throws ConnectionException
      */
-    public static function getRoles(?string $id = null): mixed
+    public static function getRoles(?string $id = null, bool $includeManaged = false): mixed
     {
         $gid = $id ?? Settings::i()->discord_server;
 
@@ -50,9 +50,35 @@ class Guild extends Api
             return null;
         }
 
-        return collect($response)->filter(function ($role) use ($gid) {
+        return collect($response)->filter(function ($role) use ($gid, $includeManaged) {
+            if ($includeManaged) {
+                return true;
+            }
+
             return (int) $role['managed'] !== 1 && (string) $role['id'] !== (string) $gid;
         })->toArray();
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public static function updateGuildRoles(array $data, ?string $id = null)
+    {
+        $gid = $id ?? Settings::i()->discord_server;
+
+        $api = new Api;
+
+        $response = $api->asBot()->request(
+            url: "guilds/$gid/roles",
+            method: 'PATCH',
+            body: $data
+        );
+
+        if (blank($response)) {
+            return null;
+        }
+
+        return $response;
     }
 
     /**

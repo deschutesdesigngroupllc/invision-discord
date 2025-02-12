@@ -27,6 +27,13 @@
             "do": "",
             "restriction": "requests_manage",
             "subcontrollers": ""
+        },
+        "audit": {
+            "tab": "discord",
+            "controller": "audit",
+            "do": "",
+            "restriction": "audit_manage",
+            "subcontrollers": ""
         }
     }
 }

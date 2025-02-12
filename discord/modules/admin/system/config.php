@@ -7,6 +7,7 @@ use Exception;
 use IPS\Db;
 use IPS\discord\Api\Api;
 use IPS\discord\Api\Guild;
+use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\DiscordMember;
 use IPS\discord\Enums\MemberListenerEvent;
@@ -53,12 +54,19 @@ class config extends Controller
         $wizard = new Wizard([
             'discord_config_wizard_step_license' => function () {
                 $form = new Form('discord_config_wizard_step_license', 'next');
-                $form->add(new Form\Text('discord_license_key', Settings::i()->discord_license_key ?: null, true, [], function ($value) {
+
+                $form->addHtml(<<<'HTML'
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 1: Enter License Key</div>
+    <div class="i-margin-top_1">Please enter the license key provided to you by Deschutes Design Group LLC. If you need to access or manage your license, you can log in to your account anytime at <a href="https://store.deschutesdesigngroup.com/billing" target="_blank">https://store.deschutesdesigngroup.com/billing</a>.</div>
+</div>
+HTML);
+                $form->add(new Form\Text('discord_license_key', Settings::i()->discord_license_key ?? null, true, [], function ($value) {
                     if ($value === Settings::i()->discord_license_key) {
                         return;
                     }
 
-                    $result = License::i()->activate($value);
+                    $result = License::activate($value);
 
                     if (! $result->successful()) {
                         throw new DomainException('The license key you provided is not valid.');
@@ -93,19 +101,33 @@ class config extends Controller
                     $form->error = Member::loggedIn()->language()->addToStack('discord_config_wizard_error_login_handler');
                 }
 
+                $loginHandlerUrl = Url::internal('app=core&module=settings&controller=login&do=form', 'admin');
+
+                $form->addHtml(<<<HTML
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 2: Enter Discord Application Details</div>
+    <ol class="i-margin-top_1">
+        <li>1. Go to the Discord <a href="https://discord.com/developers/applications" target="_blank">Developer Portal</a> and create a new application. Follow the prompts to set up your application.</li>
+        <li>2. In Invision Community, create a new <a href="$loginHandlerUrl" target="_blank">login handler</a> and select Discord as the authentication method. Enter the <span class="i-font-weight_bold">Client ID</span> and <span class="i-font-weight_bold">Client Secret</span> you received when creating your Discord application. You can find these under the <span class="i-font-weight_bold">OAuth2</span> tab of the Discord Developer Portal.</li>
+        <li>3. Obtain your Bot Token from the <span class="i-font-weight_bold">Bot</span> tab in the Discord Developer Portal and enter it in the appropriate field below.</li>
+        <li>4. If you'd like to manage your Discord server directly from Invision Community, enable the <span class="i-font-weight_bold">Server Members Intent</span> under the <span class="i-font-weight_bold">Bot</span> tab in the Discord Developer Portal. This will allow your bot to access and manage information about server members.</li>
+    </ol>
+</div>
+HTML);
                 $form->add(new Form\Text('discord_client_id', $settings['client_id'], true, [
                     'disabled' => true,
                 ]));
                 $form->add(new Form\Text('discord_client_secret', $settings['client_secret'], true, [
                     'disabled' => true,
                 ]));
-                $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?: null, true, [], function ($botToken) {
+                $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?? null, true, [], function ($botToken) {
                     try {
                         $api = new Api;
-                        $api->asBot($botToken)->request(
-                            url: 'oauth2/applications/@me',
-                            alwaysThrow: true
-                        );
+                        $api->asBot($botToken)
+                            ->throwErrors()
+                            ->request(
+                                url: 'oauth2/applications/@me',
+                            );
                     } catch (Exception $e) {
                         throw new DomainException('The bot token you provided is not valid.');
                     }
@@ -120,6 +142,10 @@ class config extends Controller
                 return $form;
             },
             'discord_config_wizard_step2' => function (array $data) {
+                if (! Discord::enabled()) {
+                    return null;
+                }
+
                 $guilds = Discord::getGuilds() ?? [];
 
                 $mappedGuilds = [];
@@ -129,15 +155,56 @@ class config extends Controller
 
                 $form = new Form('discord_config_wizard_step2_form', 'next');
 
-                $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?: true, true, [
+                $form->addHtml(<<<'HTML'
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 3: Add Discord Application/Bot To Server</div>
+    <ol class="i-margin-top_1">
+        <li>1. If you wish to manage your Discord server from Invision Community, select <span class="i-font-weight_bold">Add Bot to Server</span>. Follow the Discord instructions to add the bot to the server.</li>
+        <li>2. If you do not wish to manage your Discord server from Invision Community and only wish to allow members to log in using Discord, disable <span class="i-font-weight_bold">Enable Server Integration</span>.</li>
+        <li>3. When the Bot is added to the server, it will create a new Discord role specifically for the Bot to use. You should ensure this role is moved to the top of the role list in your Discord server settings to allow proper function.</li>
+        <li>4. Once the Discord bot has been added to the server, refresh the page and select it from the <span class="i-font-weight_bold">Server</span> dropdown list.</li>
+    </ol>
+</div>
+HTML);
+
+                $form->add(new Form\YesNo('discord_server_integration', Settings::i()->discord_server_integration ?? true, true, [
                     'togglesOn' => ['discord_server'],
                 ]));
-                $form->add(new Form\Select('discord_server', Settings::i()->discord_server ?: null, true, [
+                $form->add(new Form\Select('discord_server', Settings::i()->discord_server ?? null, true, [
                     'multiple' => false,
                     'options' => $mappedGuilds,
                 ], null, null, null, 'discord_server'));
 
                 if ($values = $form->values()) {
+                    $guildId = data_get($values, 'discord_server');
+                    $botToken = Settings::i()->discord_bot_token ?? null;
+
+                    if ((data_get($values, 'discord_server_integration') ?? false) && filled($guildId) && filled($botToken)) {
+                        $api = new Api;
+                        $bot = $api->asBot($botToken)
+                            ->throwErrors()
+                            ->request(
+                                url: 'oauth2/applications/@me',
+                            );
+
+                        $roles = Guild::getRoles(
+                            id: data_get($data, 'discord_server'),
+                            includeManaged: true
+                        ) ?? [];
+
+                        $botRole = collect($roles)->firstWhere('name', data_get($bot, 'name'));
+
+                        if (filled($botRole)) {
+                            Guild::updateGuildRoles(
+                                data: [[
+                                    'id' => data_get($botRole, 'id'),
+                                    'position' => 0,
+                                ]],
+                                id: $guildId
+                            );
+                        }
+                    }
+
                     $form->saveAsSettings($values);
 
                     return $values;
@@ -156,7 +223,11 @@ class config extends Controller
                 return $form;
             },
             'discord_config_wizard_step3' => function ($data) {
-                $roles = Guild::getRoles(data_get($data, 'discord_server', [])) ?? [];
+                if (! Discord::enabled()) {
+                    return null;
+                }
+
+                $roles = Guild::getRoles(data_get($data, 'discord_server')) ?? [];
 
                 $mappedRoles = [];
                 foreach ($roles as $role) {
@@ -165,7 +236,14 @@ class config extends Controller
 
                 $form = new Form('discord_config_wizard_step3_form', 'next');
 
-                $form->add(new Form\Select('discord_role', Settings::i()->discord_role ?: null, true, [
+                $form->addHtml(<<<'HTML'
+<div class="ipsBox--padding">
+    <div class="i-font-weight_bold">Step 4: Define Roles</div>
+    <div class="i-margin-top_1">With server integration enabled, each member who logs into Invision Community using Discord can be automatically assigned a default Discord role. Additionally, within the Invision Community group settings, you can map Discord roles to specific Invision Community groups. This allows you to designate a default role for all Discord users who are members of your Invision Community site.</div>
+</div>
+HTML);
+
+                $form->add(new Form\Select('discord_role', Settings::i()->discord_role ?? null, true, [
                     'multiple' => false,
                     'options' => $mappedRoles,
                 ]));
@@ -181,7 +259,9 @@ class config extends Controller
             'discord_config_wizard_step4' => function () {
                 $form = new Form('discord_config_wizard_step4_form');
 
-                $form->addHtml("<div class=' i-padding_3'><div class='ipsTitle ipsTitle--h1 i-text-align_center'>All Done!</div><div class='i-text-align_center i-padding-top_2'>Your configuration has been successfully saved.</div></div>");
+                $form->addHtml(<<<'HTML'
+<div class='i-padding_3'><div class='ipsTitle ipsTitle--h1 i-text-align_center'>All Done!</div><div class='i-text-align_center i-padding-top_2'>Your configuration has been successfully saved.</div></div>
+HTML);
                 $form->actionButtons = [];
 
                 return $form;
@@ -192,6 +272,11 @@ class config extends Controller
             'primary' => false,
             'icon' => 'trash',
             'title' => 'discord_configuration_clear',
+            'data' => [
+                'delete' => '',
+                'delete-message' => Member::loggedIn()->language()->addToStack('discord_confirm_clear_title'),
+                'delete-warning' => Member::loggedIn()->language()->addToStack('discord_confirm_clear_message'),
+            ],
             'link' => Url::internal('app=discord&module=system&controller=config')->setQueryString([
                 'do' => 'clear',
             ]),
@@ -222,7 +307,7 @@ class config extends Controller
         $instanceId = Settings::i()->discord_license_instance_id;
 
         if ($licenseKey && $instanceId) {
-            License::i()->deactivate($licenseKey, $instanceId);
+            License::deactivate($licenseKey, $instanceId);
         }
 
         Db::i()->delete(Invite::$databaseTable);
@@ -230,9 +315,9 @@ class config extends Controller
 
         Settings::i()->changeValues([
             'discord_automation_sync_limit' => 1000,
-            'discord_automation_sync_member_events' => collect(MemberListenerEvent::cases())
+            'discord_automation_sync_member_events' => json_encode(collect(MemberListenerEvent::cases())
                 ->map(fn (MemberListenerEvent $event) => $event->value)
-                ->implode(','),
+                ->toArray()),
             'discord_automation_sync_nicknames' => 1,
             'discord_automation_sync_unassigned_roles' => 'keep',
             'discord_bot_token' => null,
@@ -262,16 +347,20 @@ class config extends Controller
 
         // Start the sync by first performing these initial API calls to make sure the bot has access to everything it needs
         if (Request::i()->state === 'start') {
-            $guild = Guild::getGuild(query: [
-                'with_counts' => true,
-            ]);
+            Log::debug('===== DISCORD AUTOMATIC SYNC START =====', 'discord_mass_sync');
 
-            $members = Guild::getMembers();
-            $member = Guild::getMember(Settings::i()->discord_client_id);
+            Context::i()->process('AUTOMATIC SYNC: Checking permissions.', function () {
+                $guild = Guild::getGuild(query: [
+                    'with_counts' => true,
+                ]);
 
-            if (blank($guild) || blank($members) || blank($member)) {
-                throw new DiscordException('The bot does not have the appropriate permissions to perform the requested action. Please consult the documentation for assistance.');
-            }
+                $members = Guild::getMembers();
+                $member = Guild::getMember(Settings::i()->discord_client_id);
+
+                if (blank($guild) || blank($members) || blank($member)) {
+                    throw new DiscordException('The bot does not have the appropriate permissions to perform the requested action. Please consult the documentation for assistance.');
+                }
+            });
 
             // We passed so start the sync
             Output::i()->redirect(Url::internal('app=discord&module=system&controller=config')->setQueryString([
@@ -291,9 +380,9 @@ class config extends Controller
 
                     // First iteration so set our data array with all the initial values
                     if (! is_array($data)) {
-                        $guild = Guild::getGuild(query: [
+                        $guild = Context::i()->process('AUTOMATIC SYNC: Retrieving guild information.', fn () => Guild::getGuild(query: [
                             'with_counts' => true,
-                        ]);
+                        ]));
 
                         $count = data_get($guild, 'approximate_member_count');
                         $ownerId = data_get($guild, 'owner_id');
@@ -308,7 +397,7 @@ class config extends Controller
                             'assignments' => Utils::getRoleAssignments(),
                         ];
 
-                        Log::debug('Mass sync start: '.json_encode($data, JSON_PRETTY_PRINT));
+                        Log::debug('Mass sync start: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
 
                         return [$data, Member::loggedIn()->language()->addToStack('discord_sync_setup'), 1];
                     }
@@ -317,11 +406,12 @@ class config extends Controller
                     $data['iterations']++;
 
                     // Get all the discord members for the current iteration using the after query parameter
-                    $limit = Settings::i()->discord_automation_sync_limit ?: 1000;
-                    $members = Guild::getMembers(query: [
+                    $limit = Settings::i()->discord_automation_sync_limit ?? 1000;
+                    $after = data_get($data, 'last_checked_id', 0);
+                    $members = Context::i()->process("AUTOMATIC SYNC: Retrieving members from guild. Limit: $limit, After: $after", fn () => Guild::getMembers(query: [
                         'limit' => $limit,
-                        'after' => data_get($data, 'last_checked_id', 0),
-                    ]);
+                        'after' => $after,
+                    ]));
 
                     // Loop through all the discord members
                     foreach ($members as $user) {
@@ -357,11 +447,9 @@ class config extends Controller
                             existingRoles: $existingRoles
                         ));
 
-                        // If the roles do not match
+                        // Create update payload and set roles
                         $payload = [];
-                        if (collect($existingRoles)->diff($assignedRoles)->isNotEmpty()) {
-                            $payload['roles'] = $assignedRoles->toArray();
-                        }
+                        $payload['roles'] = $assignedRoles->toArray();
 
                         // If the nickname doesn't match and we are updating those
                         if ($name !== $member->real_name && Settings::i()->discord_automation_sync_nicknames) {
@@ -371,7 +459,7 @@ class config extends Controller
                         // If we have something to update
                         if (filled($payload)) {
                             // Update the member with the new data
-                            $response = Guild::updateMember($member, $payload);
+                            $response = Context::i()->process("AUTOMATIC SYNC: Updating $member->name's account.", fn () => Guild::updateMember($member, $payload));
 
                             // Increment our sync count
                             if (filled($response)) {
@@ -386,7 +474,7 @@ class config extends Controller
 
                     // If we do not have any members or the API has returned fewer members than the limit, we should be done
                     if (is_null($members) || count($members) < $limit) {
-                        Log::debug('Mass sync finish: '.json_encode($data, JSON_PRETTY_PRINT));
+                        Log::debug('Mass sync finish: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
 
                         return null;
                     }
@@ -400,6 +488,8 @@ class config extends Controller
                     return [$data, $message, $progress];
                 },
                 finished: function () {
+                    Log::debug('===== DISCORD AUTOMATIC SYNC FINISHED =====', 'discord_mass_sync');
+
                     Output::i()->redirect(Url::internal('app=discord&module=system&controller=config')->setQueryString([
                         'do' => 'sync',
                         'state' => 'done',

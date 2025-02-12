@@ -13,6 +13,7 @@ $lang = [
     'menu__discord_system_invites' => 'Invites',
     'menu__discord_system_config' => 'Configuration',
     'menu__discord_system_requests' => 'Requests',
+    'menu__discord_system_audit' => 'Audit Log',
 
     'module__discord_system' => 'System',
 
@@ -31,6 +32,7 @@ $lang = [
     'discord_invite_success' => 'You have successfully joined the server.',
     'discord_invite_failed' => 'We were unable to add you to the server. Please contact an administrator.',
     'discord_invite_approval_requested' => 'Your request to join the server has been submitted.',
+    'discord_invite_approval_requested_cancel' => 'Your request has been cancelled.',
 
     'discord_invites_requests' => 'Invite Requests',
     'discord_invites_requests_member_id' => 'Member',
@@ -68,13 +70,15 @@ $lang = [
     'discord_automation' => 'Automation',
     'discord_automation_sync' => 'Sync Settings',
     'discord_automation_sync_nicknames' => 'Sync Nicknames',
-    'discord_automation_sync_nicknames_desc' => 'Keep the member\'s Discord profile name up-to-date with their Invision Community profile name.',
+    'discord_automation_sync_nicknames_desc' => 'Keep the member\'s Discord profile name up-to-date with their Invision Community profile name. You can choose which name is synced, the nickname or display name, from within the login handler settings.',
     'discord_automation_sync_unassigned_roles' => 'Unassigned Roles',
     'discord_automation_sync_unassigned_roles_desc' => 'When syncing a member\'s roles, we may come across roles assigned to the Discord member that are not registered to an Invision Community group. What should we do with those roles?',
     'discord_automation_sync_limit' => 'Limit',
     'discord_automation_sync_limit_desc' => 'How many records should we sync at a time? The lower the number, the longer the process will take. NOTE: The Discord application has rate limit handling built in and will automatically recover if met with a rate limit exception.',
     'discord_automation_sync_member_events' => 'Member Sync Events',
     'discord_automation_sync_member_events_desc' => 'The member events that should fire a sync.',
+    'discord_automation_sync_kick_disassociate' => 'Kick On Disassociation',
+    'discord_automation_sync_kick_disassociate_desc' => 'When a member disconnects their Discord account from Invision Community, kick them from the server.',
 
     'discord_confirm_clear' => 'Clear',
     'discord_confirm_clear_title' => 'Clear Data',
@@ -103,6 +107,8 @@ $lang = [
     'r__requests_manage' => 'Can manage invite requests?',
     'r__automation' => 'Automation',
     'r__automation_manage' => 'Can manage automation settings?',
+    'r__audit' => 'Audit Log',
+    'r__audit_manage' => 'Can view audit log?',
 
     'discord_invite_perm__label' => 'Permissions',
     'discord_invite_perm__view' => 'Can use code',
@@ -124,4 +130,34 @@ $lang = [
     'frontnavigation_discord' => 'Discord Invite',
     'discord_default_invite_code' => 'Default Invite Code',
     'discord_default_invite_code_desc' => 'If set, the Invision Community menu link will redirect the user to use this invite code.',
+
+    'discord_request_approval' => 'Request Approval',
+    'discord_request_approval_cancel' => 'Cancel Request',
+    'discord_accept_invite' => 'Accept Invite',
+    'discord_invite_cancel' => 'Cancel',
+    'discord_invite_header' => 'Join %s\'s Discord Server',
+    'discord_invite_expires' => 'Expires',
+    'discord_invite_online' => 'online',
+    'discord_invite_members' => '{!#[1:member][?:members]}',
+
+    'discord_error_must_be_logged_in' => 'You must be logged in to join our server.',
+    'discord_error_logged_in_with_discord' => 'Please login to %s with Discord before trying to join our server.',
+    'discord_error_no_invite_code' => 'No invite code provided.',
+    'discord_error_invite_code_invalid' => 'The invite code provided is not valid.',
+    'discord_error_invite_code_permission' => 'You do not have permission to use this invite code.',
+    'discord_error_already_member' => 'You are already a member of our server.',
+    'discord_error_already_requested' => 'You have already requested to join the server.',
+
+    'discord_handler_name_field' => 'Name Field',
+    'discord_handler_name_field_desc' => 'Select which field from Discord to use as the member\'s Invision Community name.',
+
+    'discord_audit_id' => 'ID',
+    'discord_audit_action_type' => 'Action',
+    'discord_audit_user_id' => 'User',
+    'discord_audit_reason' => 'Reason',
+    'discord_audit_timestamp' => 'Timestamp',
+
+    'discord_member_history_add' => 'Added to Discord server by %s.',
+    'discord_member_history_remove' => 'Removed from Discord server by %s.',
+    'discord_member_history_sync' => 'Synced Discord account.',
 ];
