@@ -131,7 +131,7 @@ class Discord extends Handler\OAuth2
         return $this->_userData($link['token_access_token']);
     }
 
-    public function userLink(string $identifier, string $username): ?Url
+    public function userLink(string $identifier, ?string $username): ?Url
     {
         return null;
     }
