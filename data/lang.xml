@@ -12,6 +12,7 @@
   <word key="menu__discord_system_config" js="0">Configuration</word>
   <word key="menu__discord_system_requests" js="0">Requests</word>
   <word key="menu__discord_system_audit" js="0">Audit Log</word>
+  <word key="menu__discord_system_notifications" js="0">Notifications</word>
   <word key="module__discord_system" js="0">System</word>
   <word key="discord_license_key" js="0">License Key</word>
   <word key="discord_license_key_desc" js="0">A valid license key is required to use this application.</word>
@@ -37,6 +38,21 @@
   <word key="discord_invites_requests_approved" js="0">The member's invite request has been approved.</word>
   <word key="discord_invites_requests_failed" js="0">We were unable to add the member to the server. Check the logs for more details.</word>
   <word key="discord_invites_requests_denied" js="0">The member's invite request has been denied.</word>
+  <word key="discord_notifications" js="0">Notifications</word>
+  <word key="discord_notifications_name" js="0">Name</word>
+  <word key="discord_notifications_name_desc" js="0">A descriptive name for this notification.</word>
+  <word key="discord_notifications_trigger" js="0">Trigger</word>
+  <word key="discord_notifications_trigger_desc" js="0">The event that will trigger this notification.</word>
+  <word key="discord_notifications_channel_id" js="0">Channel</word>
+  <word key="discord_notifications_channel_id_desc" js="0">The channel the notification will be posted to.</word>
+  <word key="discord_notifications_message" js="0">Message</word>
+  <word key="discord_notifications_message_desc" js="0">Add an optional message to prepend the Discord notification.</word>
+  <word key="discord_notifications_color" js="0">Color</word>
+  <word key="discord_notifications_color_desc" js="0">The color of the embed.</word>
+  <word key="discord_client_id" js="0">Client ID</word>
+  <word key="discord_client_id_desc" js="0">Your Discord application OAuth 2.0 Client ID.</word>
+  <word key="discord_client_secret" js="0">Client Secret</word>
+  <word key="discord_client_secret_desc" js="0">Your Discord application OAuth 2.0 Client Secret.</word>
   <word key="discord_bot_token" js="0">Bot Token</word>
   <word key="discord_bot_token_desc" js="0">The token for the Discord application's bot.</word>
   <word key="discord_server_integration" js="0">Enable Server Integration</word>

@@ -21,6 +21,13 @@
             "restriction": "invites_manage",
             "subcontrollers": ""
         },
+        "notifications": {
+            "tab": "discord",
+            "controller": "notifications",
+            "do": "",
+            "restriction": "notifications_manage",
+            "subcontrollers": ""
+        },
         "requests": {
             "tab": "discord",
             "controller": "requests",

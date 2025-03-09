@@ -1,0 +1,25 @@
+{
+    "normal": {
+        "added": [
+            "menu__discord_system_notifications",
+            "discord_notifications",
+            "discord_notifications_name",
+            "discord_notifications_name_desc",
+            "discord_notifications_trigger",
+            "discord_notifications_trigger_desc",
+            "discord_notifications_channel_id",
+            "discord_notifications_channel_id_desc",
+            "discord_notifications_message",
+            "discord_notifications_message_desc",
+            "discord_notifications_color",
+            "discord_notifications_color_desc"
+        ],
+        "edited": [],
+        "removed": []
+    },
+    "js": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    }
+}

@@ -15,6 +15,7 @@ $lang = [
     'menu__discord_system_config' => 'Configuration',
     'menu__discord_system_requests' => 'Requests',
     'menu__discord_system_audit' => 'Audit Log',
+    'menu__discord_system_notifications' => 'Notifications',
 
     'module__discord_system' => 'System',
 
@@ -45,6 +46,22 @@ $lang = [
     'discord_invites_requests_failed' => 'We were unable to add the member to the server. Check the logs for more details.',
     'discord_invites_requests_denied' => 'The member\'s invite request has been denied.',
 
+    'discord_notifications' => 'Notifications',
+    'discord_notifications_name' => 'Name',
+    'discord_notifications_name_desc' => 'A descriptive name for this notification.',
+    'discord_notifications_trigger' => 'Trigger',
+    'discord_notifications_trigger_desc' => 'The event that will trigger this notification.',
+    'discord_notifications_channel_id' => 'Channel',
+    'discord_notifications_channel_id_desc' => 'The channel the notification will be posted to.',
+    'discord_notifications_message' => 'Message',
+    'discord_notifications_message_desc' => 'Add an optional message to prepend the Discord notification.',
+    'discord_notifications_color' => 'Color',
+    'discord_notifications_color_desc' => 'The color of the embed.',
+
+    'discord_client_id' => 'Client ID',
+    'discord_client_id_desc' => 'Your Discord application OAuth 2.0 Client ID.',
+    'discord_client_secret' => 'Client Secret',
+    'discord_client_secret_desc' => 'Your Discord application OAuth 2.0 Client Secret.',
     'discord_bot_token' => 'Bot Token',
     'discord_bot_token_desc' => 'The token for the Discord application\'s bot.',
     'discord_server_integration' => 'Enable Server Integration',
