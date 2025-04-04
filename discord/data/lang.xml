@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10024">
+ <app key="discord" version="10025">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -128,6 +128,7 @@
   <word key="discord_error_already_requested" js="0">You have already requested to join the server.</word>
   <word key="discord_handler_name_field" js="0">Name Field</word>
   <word key="discord_handler_name_field_desc" js="0">Select which field from Discord to use as the member's Invision Community name.</word>
+  <word key="discord_sign_in" js="0">Sign In With Discord</word>
   <word key="discord_audit_id" js="0">ID</word>
   <word key="discord_audit_action_type" js="0">Action</word>
   <word key="discord_audit_user_id" js="0">User</word>
