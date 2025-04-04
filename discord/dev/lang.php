@@ -151,6 +151,8 @@ $lang = [
     'discord_handler_name_field' => 'Name Field',
     'discord_handler_name_field_desc' => 'Select which field from Discord to use as the member\'s Invision Community name.',
 
+    'discord_sign_in' => 'Sign In With Discord',
+
     'discord_audit_id' => 'ID',
     'discord_audit_action_type' => 'Action',
     'discord_audit_user_id' => 'User',

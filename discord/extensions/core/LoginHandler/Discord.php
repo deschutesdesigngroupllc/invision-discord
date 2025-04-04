@@ -7,6 +7,7 @@ use IPS\discord\Api\Guild;
 use IPS\discord\Context;
 use IPS\Helpers\Form\Select;
 use IPS\Http\Url;
+use IPS\Lang;
 use IPS\Login;
 use IPS\Login\Exception;
 use IPS\Login\Handler;
@@ -47,7 +48,11 @@ class Discord extends Handler\OAuth2
 
     public function buttonText(): string
     {
-        return 'Sign In with Discord';
+        try {
+            return Lang::load(Lang::defaultLanguage())->addToStack('discord_sign_in');
+        } catch (Exception) {
+            return 'Sign In with Discord';
+        }
     }
 
     protected function grantType(): string
