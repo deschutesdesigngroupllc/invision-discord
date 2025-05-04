@@ -1,0 +1,21 @@
+{
+    "normal": {
+        "added": [
+            "discord_automation_sync_add_guests",
+            "discord_automation_sync_add_guests_desc",
+            "discord_sync_add"
+        ],
+        "edited": [],
+        "removed": [
+            "discord_client_id",
+            "discord_client_id_desc",
+            "discord_client_secret",
+            "discord_client_secret_desc"
+        ]
+    },
+    "js": {
+        "added": [],
+        "edited": [],
+        "removed": []
+    }
+}

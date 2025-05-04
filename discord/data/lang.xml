@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10025">
+ <app key="discord" version="10026">
   <word key="__app_discord" js="0">Discord</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
   <word key="menutab__discord" js="0">Discord</word>
@@ -36,10 +36,6 @@
   <word key="discord_invites_requests_approved" js="0">The member's invite request has been approved.</word>
   <word key="discord_invites_requests_failed" js="0">We were unable to add the member to the server. Check the logs for more details.</word>
   <word key="discord_invites_requests_denied" js="0">The member's invite request has been denied.</word>
-  <word key="discord_client_id" js="0">Client ID</word>
-  <word key="discord_client_id_desc" js="0">Your Discord application OAuth 2.0 Client ID.</word>
-  <word key="discord_client_secret" js="0">Client Secret</word>
-  <word key="discord_client_secret_desc" js="0">Your Discord application OAuth 2.0 Client Secret.</word>
   <word key="discord_bot_token" js="0">Bot Token</word>
   <word key="discord_bot_token_desc" js="0">The token for the Discord application's bot.</word>
   <word key="discord_server_integration" js="0">Enable Server Integration</word>
@@ -70,6 +66,8 @@
   <word key="discord_automation_sync_member_events_desc" js="0">The member events that should fire a sync.</word>
   <word key="discord_automation_sync_kick_disassociate" js="0">Kick On Disassociation</word>
   <word key="discord_automation_sync_kick_disassociate_desc" js="0">When a member disconnects their Discord account from Invision Community, kick them from the server.</word>
+  <word key="discord_automation_sync_add_guests" js="0">Add Guests To Server</word>
+  <word key="discord_automation_sync_add_guests_desc" js="0">If a member has connected their Discord account to Invision Community, but is not currently in the server, add them to the server.</word>
   <word key="discord_confirm_clear" js="0">Clear</word>
   <word key="discord_confirm_clear_title" js="0">Clear Data</word>
   <word key="discord_confirm_clear_message" js="0">Are you sure you wish to clear all your Discord settings? This will reset all settings to the initial default factory state. This cannot be undone. This will also deactivate your current license key.</word>
@@ -80,6 +78,7 @@
   <word key="discord_confirm_sync_success" js="0">All members have been successfully synced.</word>
   <word key="discord_sync_setup" js="0">Setting up sync...</word>
   <word key="discord_sync" js="0">Performing sync.... Current members checked: %s/%s. Total synced: %s</word>
+  <word key="discord_sync_add" js="0">Adding guests to server...</word>
   <word key="discord_manage_add_success" js="0">The member has been successfully added to the server.</word>
   <word key="discord_manage_sync_success" js="0">The member has been successfully synced.</word>
   <word key="discord_manage_remove_success" js="0">The member has been successfully removed from the server.</word>

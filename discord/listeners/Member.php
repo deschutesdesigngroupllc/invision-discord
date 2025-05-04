@@ -15,7 +15,7 @@ use IPS\discord\Enums\MemberListenerEvent;
 use IPS\Events\ListenerType\MemberListenerType;
 use IPS\Http\Url;
 use IPS\Member as MemberClass;
-use IPS\Member\Club as Club;
+use IPS\Member\Club;
 use IPS\Settings;
 use Throwable;
 

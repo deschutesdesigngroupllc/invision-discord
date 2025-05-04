@@ -2,14 +2,13 @@
 <build>
  <module key="admin/system"><![CDATA[{"default_controller":"config","protected":0,"default":1}]]></module>
  <module key="front/system"><![CDATA[{"default_controller":"","protected":0,"default":0}]]></module>
+ <setting key="discord_automation_sync_add_guests"><![CDATA[{"key":"discord_automation_sync_add_guests","default":"1"}]]></setting>
  <setting key="discord_automation_sync_kick_disassociate"><![CDATA[{"key":"discord_automation_sync_kick_disassociate","default":""}]]></setting>
  <setting key="discord_automation_sync_limit"><![CDATA[{"key":"discord_automation_sync_limit","default":"1000"}]]></setting>
  <setting key="discord_automation_sync_member_events"><![CDATA[{"key":"discord_automation_sync_member_events","default":"[\"login\",\"profile_update\",\"spammer\",\"delete\"]"}]]></setting>
  <setting key="discord_automation_sync_nicknames"><![CDATA[{"key":"discord_automation_sync_nicknames","default":"1"}]]></setting>
  <setting key="discord_automation_sync_unassigned_roles"><![CDATA[{"key":"discord_automation_sync_unassigned_roles","default":"keep"}]]></setting>
  <setting key="discord_bot_token"><![CDATA[{"key":"discord_bot_token","default":""}]]></setting>
- <setting key="discord_client_id"><![CDATA[{"key":"discord_client_id","default":""}]]></setting>
- <setting key="discord_client_secret"><![CDATA[{"key":"discord_client_secret","default":""}]]></setting>
  <setting key="discord_default_invite_code"><![CDATA[{"key":"discord_default_invite_code","default":""}]]></setting>
  <setting key="discord_group_roles"><![CDATA[{"key":"discord_group_roles","default":""}]]></setting>
  <setting key="discord_license_instance_id"><![CDATA[{"key":"discord_license_instance_id","default":""}]]></setting>
