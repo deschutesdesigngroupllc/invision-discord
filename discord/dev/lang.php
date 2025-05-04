@@ -44,10 +44,6 @@ $lang = [
     'discord_invites_requests_failed' => 'We were unable to add the member to the server. Check the logs for more details.',
     'discord_invites_requests_denied' => 'The member\'s invite request has been denied.',
 
-    'discord_client_id' => 'Client ID',
-    'discord_client_id_desc' => 'Your Discord application OAuth 2.0 Client ID.',
-    'discord_client_secret' => 'Client Secret',
-    'discord_client_secret_desc' => 'Your Discord application OAuth 2.0 Client Secret.',
     'discord_bot_token' => 'Bot Token',
     'discord_bot_token_desc' => 'The token for the Discord application\'s bot.',
     'discord_server_integration' => 'Enable Server Integration',
@@ -79,6 +75,8 @@ $lang = [
     'discord_automation_sync_member_events_desc' => 'The member events that should fire a sync.',
     'discord_automation_sync_kick_disassociate' => 'Kick On Disassociation',
     'discord_automation_sync_kick_disassociate_desc' => 'When a member disconnects their Discord account from Invision Community, kick them from the server.',
+    'discord_automation_sync_add_guests' => 'Add Guests To Server',
+    'discord_automation_sync_add_guests_desc' => 'If a member has connected their Discord account to Invision Community, but is not currently in the server, add them to the server.',
 
     'discord_confirm_clear' => 'Clear',
     'discord_confirm_clear_title' => 'Clear Data',
@@ -92,6 +90,7 @@ $lang = [
 
     'discord_sync_setup' => 'Setting up sync...',
     'discord_sync' => 'Performing sync.... Current members checked: %s/%s. Total synced: %s',
+    'discord_sync_add' => 'Adding guests to server...',
 
     'discord_manage_add_success' => 'The member has been successfully added to the server.',
     'discord_manage_sync_success' => 'The member has been successfully synced.',

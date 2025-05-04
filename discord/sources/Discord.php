@@ -77,9 +77,11 @@ class Discord
      */
     public static function enabled(bool $ignoreLicenseKey = false, bool $ignoreBotToken = false): bool
     {
-        $results = Discord::handler()
-            && Settings::i()->discord_client_id
-            && Settings::i()->discord_client_secret;
+        $handler = Discord::handler();
+
+        $results = filled($handler)
+            && data_get($handler->settings, 'client_id')
+            && data_get($handler->settings, 'client_secret');
 
         if (! $ignoreLicenseKey) {
             $results = $results && License::active();

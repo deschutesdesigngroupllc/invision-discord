@@ -1,5 +1,9 @@
 [
     {
+        "key": "discord_automation_sync_add_guests",
+        "default": "1"
+    },
+    {
         "key": "discord_automation_sync_kick_disassociate",
         "default": ""
     },
@@ -21,14 +25,6 @@
     },
     {
         "key": "discord_bot_token",
-        "default": ""
-    },
-    {
-        "key": "discord_client_id",
-        "default": ""
-    },
-    {
-        "key": "discord_client_secret",
         "default": ""
     },
     {

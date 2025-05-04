@@ -61,6 +61,7 @@ class automation extends Controller
                 ->toArray(),
         ]));
         $form->add(new Form\YesNo('discord_automation_sync_kick_disassociate', Settings::i()->discord_automation_sync_kick_disassociate ?? true, true));
+        $form->add(new Form\YesNo('discord_automation_sync_add_guests', Settings::i()->discord_automation_sync_add_guests ?? true, true));
 
         if ($values = $form->values()) {
             if ($memberEvents = data_get($values, 'discord_automation_sync_member_events')) {

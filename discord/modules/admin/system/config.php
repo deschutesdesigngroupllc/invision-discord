@@ -5,6 +5,7 @@ namespace IPS\discord\modules\admin\system;
 use DomainException;
 use Exception;
 use IPS\Db;
+use IPS\discord\Action;
 use IPS\discord\Api\Api;
 use IPS\discord\Api\Guild;
 use IPS\discord\Context;
@@ -88,10 +89,6 @@ HTML);
                 return $form;
             },
             'discord_config_wizard_step1' => function () {
-                $handler = Discord::handler();
-
-                $settings = $handler->settings;
-
                 $form = new Form('discord_config_wizard_step1_form', 'next');
 
                 if (! Discord::enabled(
@@ -114,12 +111,6 @@ HTML);
     </ol>
 </div>
 HTML);
-                $form->add(new Form\Text('discord_client_id', $settings['client_id'], true, [
-                    'disabled' => true,
-                ]));
-                $form->add(new Form\Text('discord_client_secret', $settings['client_secret'], true, [
-                    'disabled' => true,
-                ]));
                 $form->add(new Form\Text('discord_bot_token', Settings::i()->discord_bot_token ?? null, true, [], function ($botToken) {
                     try {
                         $api = new Api;
@@ -210,9 +201,11 @@ HTML);
                     return $values;
                 }
 
+                $handler = Discord::handler();
+
                 $addServerUrl = Url::external('https://discordapp.com/api/oauth2/authorize')->setQueryString([
                     'scope' => 'bot',
-                    'client_id' => $data['discord_client_id'],
+                    'client_id' => data_get($handler->settings, 'client_id'),
                     'permissions' => array_sum(Discord::$botPermissions),
                 ]);
 
@@ -354,8 +347,10 @@ HTML);
                     'with_counts' => true,
                 ]);
 
+                $handler = Discord::handler();
+
                 $members = Guild::getMembers();
-                $member = Guild::getMember(Settings::i()->discord_client_id);
+                $member = Guild::getMember(data_get($handler->settings, 'client_id'));
 
                 if (blank($guild) || blank($members) || blank($member)) {
                     throw new DiscordException('The bot does not have the appropriate permissions to perform the requested action. Please consult the documentation for assistance.');
@@ -395,6 +390,10 @@ HTML);
                             'owner_id' => $ownerId,
                             'iterations' => 0,
                             'assignments' => Utils::getRoleAssignments(),
+                            'currently_in_server_ids' => [],
+                            'external_sync_finished' => false,
+                            'add_guests_finished' => false,
+                            'added' => 0,
                         ];
 
                         Log::debug('Mass sync start: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
@@ -402,90 +401,138 @@ HTML);
                         return [$data, Member::loggedIn()->language()->addToStack('discord_sync_setup'), 1];
                     }
 
-                    // Increment the iteration
-                    $data['iterations']++;
+                    if (! data_get($data, 'external_sync_finished')) {
+                        // Increment the iteration
+                        $data['iterations']++;
 
-                    // Get all the discord members for the current iteration using the after query parameter
-                    $limit = Settings::i()->discord_automation_sync_limit ?? 1000;
-                    $after = data_get($data, 'last_checked_id', 0);
-                    $members = Context::i()->process("AUTOMATIC SYNC: Retrieving members from guild. Limit: $limit, After: $after", fn () => Guild::getMembers(query: [
-                        'limit' => $limit,
-                        'after' => $after,
-                    ]));
+                        // Get all the discord members for the current iteration using the after query parameter
+                        $limit = Settings::i()->discord_automation_sync_limit ?? 1000;
+                        $after = data_get($data, 'last_checked_id', 0);
+                        $members = Context::i()->process("AUTOMATIC SYNC: Retrieving members from guild. Limit: $limit, After: $after", fn () => Guild::getMembers(query: [
+                            'limit' => $limit,
+                            'after' => $after,
+                        ]));
 
-                    // Loop through all the discord members
-                    foreach ($members as $user) {
-                        // Get their discord user ID
-                        $userId = data_get($user, 'user.id');
+                        // Loop through all the discord members
+                        foreach ($members as $user) {
+                            // Get their discord user ID
+                            $userId = data_get($user, 'user.id');
 
-                        // If the member is the server owner, just skip so we don't overwrite any sensitive owner/admin data
-                        if ($userId === data_get($data, 'owner_id')) {
-                            $data['checked']++;
-                            $data['last_checked_id'] = $userId;
+                            // Add the ID to our data array
+                            $data['currently_in_server_ids'][] = $userId;
 
-                            continue;
-                        }
+                            // If the member is the server owner, just skip so we don't overwrite any sensitive owner/admin data
+                            if ($userId === data_get($data, 'owner_id')) {
+                                $data['checked']++;
+                                $data['last_checked_id'] = $userId;
 
-                        // Load the member using their discord user ID
-                        $member = DiscordMember::load($userId, 'token_identifier');
-
-                        // We couldn't find a member
-                        if (! $member->member_id) {
-                            $data['checked']++;
-                            $data['last_checked_id'] = $userId;
-
-                            continue;
-                        }
-
-                        // Get their name
-                        $name = data_get($user, 'nick', data_get($user, 'user.username'));
-
-                        // Get their current rules and roles they should have based on the groups they are assigned
-                        $existingRoles = data_get($user, 'roles', []) ?? [];
-                        $assignedRoles = collect(Utils::computeRolesToSync(
-                            member: $member,
-                            existingRoles: $existingRoles
-                        ));
-
-                        // Create update payload and set roles
-                        $payload = [];
-                        $payload['roles'] = $assignedRoles->toArray();
-
-                        // If the nickname doesn't match and we are updating those
-                        if ($name !== $member->real_name && Settings::i()->discord_automation_sync_nicknames) {
-                            $payload['nick'] = $member->real_name;
-                        }
-
-                        // If we have something to update
-                        if (filled($payload)) {
-                            // Update the member with the new data
-                            $response = Context::i()->process("AUTOMATIC SYNC: Updating $member->name's account.", fn () => Guild::updateMember($member, $payload));
-
-                            // Increment our sync count
-                            if (filled($response)) {
-                                $data['synced']++;
+                                continue;
                             }
+
+                            // Load the member using their discord user ID
+                            $member = DiscordMember::load($userId, 'token_identifier');
+
+                            // We couldn't find a member
+                            if (! $member->member_id) {
+                                $data['checked']++;
+                                $data['last_checked_id'] = $userId;
+
+                                continue;
+                            }
+
+                            // Get their name
+                            $name = data_get($user, 'nick', data_get($user, 'user.username'));
+
+                            // Get their current rules and roles they should have based on the groups they are assigned
+                            $existingRoles = data_get($user, 'roles', []) ?? [];
+                            $assignedRoles = collect(Utils::computeRolesToSync(
+                                member: $member,
+                                existingRoles: $existingRoles
+                            ));
+
+                            // Create update payload and set roles
+                            $payload = [];
+                            $payload['roles'] = $assignedRoles->toArray();
+
+                            // If the nickname doesn't match and we are updating those
+                            if ($name !== $member->real_name && Settings::i()->discord_automation_sync_nicknames) {
+                                $payload['nick'] = $member->real_name;
+                            }
+
+                            // If we have something to update
+                            if (filled($payload)) {
+                                // Update the member with the new data
+                                $response = Context::i()->process("AUTOMATIC SYNC: Updating $member->name's account.", fn () => Guild::updateMember($member, $payload));
+
+                                // Increment our sync count
+                                if (filled($response)) {
+                                    $data['synced']++;
+                                }
+                            }
+
+                            // Increment our check count and set who we last checked
+                            $data['checked']++;
+                            $data['last_checked_id'] = $userId;
                         }
 
-                        // Increment our check count and set who we last checked
-                        $data['checked']++;
-                        $data['last_checked_id'] = $userId;
+                        // If we do not have any members or the API has returned fewer members than the limit, we should be done
+                        if (is_null($members) || count($members) < $limit) {
+                            $data['external_sync_finished'] = true;
+                        }
+
+                        // Calculate the current progress
+                        $progress = abs(((int) data_get($data, 'checked') / (int) data_get($data, 'members', 1)) * 100);
+
+                        // Set the ongoing sync message
+                        $message = Member::loggedIn()->language()->addToStack('discord_sync', false, ['sprintf' => [data_get($data, 'checked'), data_get($data, 'members'), data_get($data, 'synced')]]);
+
+                        return [$data, $message, $progress];
                     }
 
-                    // If we do not have any members or the API has returned fewer members than the limit, we should be done
-                    if (is_null($members) || count($members) < $limit) {
-                        Log::debug('Mass sync finish: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
+                    if (Settings::i()->discord_automation_sync_add_guests && ! data_get($data, 'add_guests_finished')) {
+                        $data['add_guests_finished'] = true;
 
-                        return null;
+                        // Set the add guests message
+                        $message = Member::loggedIn()->language()->addToStack('discord_sync_add');
+
+                        // Get the handler ID
+                        $handler = Discord::handler();
+
+                        // Compose where clause
+                        $where = [];
+                        $where[] = ['core_login_links.token_login_method=?', $handler->id];
+                        $where[] = [Db::i()->in('core_login_links.token_identifier', data_get($data, 'currently_in_server_ids') ?? [], true)];
+
+                        // Get all connected Discord members
+                        $connections = Db::i()->select(['member_id', 'token_identifier'], Member::$databaseTable, $where);
+                        $connections->join('core_login_links', 'core_login_links.token_member = core_members.member_id');
+
+                        // These are all IC members that have linked their Discord account but are not presently in the server
+                        foreach ($connections as $connection) {
+                            // Load their account
+                            $member = Member::load(data_get($connection, 'member_id'));
+
+                            // Make sure they arent a guest
+                            if (blank($member->member_id)) {
+                                continue;
+                            }
+
+                            // Add them to the server
+                            Action::add($member);
+
+                            // Increment the counter
+                            $data['added']++;
+                        }
+
+                        // We finished adding all guests
+                        $data['add_guests_finished'] = true;
+
+                        return [$data, $message, 100];
                     }
 
-                    // Calculate the current progress
-                    $progress = abs(((int) data_get($data, 'checked') / (int) data_get($data, 'members', 1)) * 100);
+                    Log::debug('Mass sync finish: '.json_encode($data, JSON_PRETTY_PRINT), 'discord_mass_sync');
 
-                    // Set the ongoing sync message
-                    $message = Member::loggedIn()->language()->addToStack('discord_sync', false, ['sprintf' => [data_get($data, 'checked'), data_get($data, 'members'), data_get($data, 'synced')]]);
-
-                    return [$data, $message, $progress];
+                    return null;
                 },
                 finished: function () {
                     Log::debug('===== DISCORD AUTOMATIC SYNC FINISHED =====', 'discord_mass_sync');
