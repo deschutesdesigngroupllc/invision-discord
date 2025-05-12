@@ -8,7 +8,6 @@ use IPS\Content as ContentClass;
 use IPS\Content\Reaction;
 use IPS\Db;
 use IPS\discord\Action;
-use IPS\discord\Api\Guild;
 use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\Enums\MemberListenerEvent;
@@ -38,7 +37,7 @@ class Member extends MemberListenerType
      */
     public function onLogin(MemberClass $member): void
     {
-        if (! Discord::enabledForMember($member)) {
+        if (! Discord::enabledForMember($member) || ! Action::canPerformAction($member)) {
             return;
         }
 
@@ -48,9 +47,7 @@ class Member extends MemberListenerType
             return;
         }
 
-        if (Guild::getMember($member)) {
-            Context::i()->process("LISTENER: Running onLogin for $member->name.", fn () => Action::sync($member));
-        }
+        Context::i()->process("LISTENER: Running onLogin for $member->name.", fn () => Action::sync($member));
     }
 
     public function onLogout(MemberClass $member, Url $returnUrl): void {}
@@ -61,7 +58,7 @@ class Member extends MemberListenerType
      */
     public function onProfileUpdate(MemberClass $member, array $changes): void
     {
-        if (! Discord::enabledForMember($member)) {
+        if (! Discord::enabledForMember($member) || ! Action::canPerformAction($member)) {
             return;
         }
 
@@ -99,7 +96,7 @@ class Member extends MemberListenerType
      */
     public function onSetAsSpammer(MemberClass $member): void
     {
-        if (! Discord::enabledForMember($member)) {
+        if (! Discord::enabledForMember($member) || ! Action::canPerformAction($member)) {
             return;
         }
 
@@ -122,7 +119,7 @@ class Member extends MemberListenerType
      */
     public function onDelete(MemberClass $member): void
     {
-        if (! Discord::enabledForMember($member)) {
+        if (! Discord::enabledForMember($member) || ! Action::canPerformAction($member)) {
             return;
         }
 

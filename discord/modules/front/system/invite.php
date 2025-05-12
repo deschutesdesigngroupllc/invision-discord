@@ -158,7 +158,7 @@ class invite extends Controller
 
         Session::i()->csrfCheck();
 
-        $approvalRequired = $this->invite->approval_required;
+        $approvalRequired = $this->invite->approval_required && ! $this->invite->can('bypass');
 
         if ($approvalRequired) {
             throw new DiscordException('You must request approval to accept this invite.');

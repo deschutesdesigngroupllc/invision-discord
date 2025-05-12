@@ -5,6 +5,7 @@ namespace IPS\discord\extensions\core\MemberACPProfileBlocks;
 use ErrorException;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\core\MemberACPProfile\Block;
+use IPS\discord\Action;
 use IPS\discord\Api\Guild;
 use IPS\discord\Context;
 use IPS\discord\Discord as BaseDiscord;
@@ -36,16 +37,22 @@ class Discord extends Block
             return '';
         }
 
-        [$guildRoles, $member] = Context::i()->process('MEMBER ACP PROFILE: Retrieving member information.', function () {
-            $guildRoles = collect(Guild::getRoles());
-            $member = Guild::getMember($this->member);
-
-            return [$guildRoles, $member];
-        });
-
-        $roles = collect(data_get($member, 'roles'))->map(fn ($id) => data_get($guildRoles->firstWhere('id', $id), 'name'))->filter()->sort();
-        $currentlyInServer = filled($member);
+        $member = null;
+        $roles = collect();
+        $currentlyInServer = false;
         $invite = collect(InviteRequest::loadByOwner($this->member))->first();
+
+        if (Action::canPerformAction($this->member)) {
+            [$guildRoles, $member] = Context::i()->process('MEMBER ACP PROFILE: Retrieving member information.', function () {
+                $guildRoles = collect(Guild::getRoles());
+                $member = Guild::getMember($this->member);
+
+                return [$guildRoles, $member];
+            });
+
+            $roles = collect(data_get($member, 'roles'))->map(fn ($id) => data_get($guildRoles->firstWhere('id', $id), 'name'))->filter()->sort();
+            $currentlyInServer = filled($member);
+        }
 
         return (string) Theme::i()->getTemplate('memberprofile', 'discord', 'admin')->discord(
             nick: data_get($member, 'nick') ?? 'Not In Server',

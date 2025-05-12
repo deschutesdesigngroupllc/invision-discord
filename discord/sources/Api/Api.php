@@ -7,6 +7,7 @@ use Closure;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use IPS\discord\Action;
 use IPS\discord\Context;
 use IPS\discord\Discord;
 use IPS\discord\Exceptions\DiscordException;
@@ -109,6 +110,10 @@ class Api
             }
 
             if (! $response->successful()) {
+                if ($response->status() === 404 && data_get($data, 'code') === 10007 && filled($this->member)) {
+                    Action::setServerStatus($this->member, false);
+                }
+
                 $data = null;
 
                 $exception = DiscordException::fromApiRequest($request, $response);
@@ -144,16 +149,17 @@ class Api
         return null;
     }
 
-    public function withMember(?Member $member = null): static
+    public function withMember(Member|string $member): static
     {
-        $this->member = $member ?? Member::loggedIn();
+        if (is_string($member)) {
+            $member = Member::load($member);
+        }
 
-        return $this;
-    }
+        if (blank($member->member_id)) {
+            $member = Member::loggedIn();
+        }
 
-    public function asMember(?Member $member = null): static
-    {
-        $this->requestAsMember = true;
+        $this->member = $member;
 
         return $this;
     }

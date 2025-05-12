@@ -114,7 +114,7 @@ class Guild extends Api
 
         $api = new Api;
 
-        $response = $api->asBot()->request(
+        $response = $api->withMember($member)->asBot()->request(
             url: "guilds/$gid/members/$mid"
         );
 
@@ -161,7 +161,7 @@ class Guild extends Api
 
         $api = new Api;
 
-        $response = $api->asBot()->request(
+        $response = $api->withMember($member)->asBot()->request(
             url: "guilds/$gid/members/$mid",
             method: 'PATCH',
             body: $data
@@ -185,7 +185,7 @@ class Guild extends Api
 
         $api = new Api;
 
-        $response = $api->asBot()->request(
+        $response = $api->withMember($member)->asBot()->request(
             url: "guilds/$gid/members/$mid",
             method: 'DELETE'
         );

@@ -3,7 +3,6 @@
 namespace IPS\discord\extensions\core\LoginHandler;
 
 use IPS\discord\Action;
-use IPS\discord\Api\Guild;
 use IPS\discord\Context;
 use IPS\Helpers\Form\Select;
 use IPS\Http\Url;
@@ -205,9 +204,7 @@ class Discord extends Handler\OAuth2
         parent::completeLink($member, $details);
 
         Context::i()->process("HANDLER COMPLETE LINK: Syncing $member->name's account.", function () use ($member) {
-            $connected = Guild::getMember($member);
-
-            if (filled($connected)) {
+            if (Action::canPerformAction($member)) {
                 Action::sync($member);
             }
         });
@@ -217,9 +214,7 @@ class Discord extends Handler\OAuth2
     {
         $member = $member ?? Member::loggedIn();
         Context::i()->process("HANDLER DISASSOCIATE: Removing $member->name's roles.", function () use ($member) {
-            $connected = Guild::getMember($member);
-
-            if (filled($connected)) {
+            if (Action::canPerformAction($member)) {
                 if (Settings::i()->discord_automation_sync_kick_disassociate ?? false) {
                     Action::remove($member);
                 } else {
