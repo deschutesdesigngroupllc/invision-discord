@@ -4,7 +4,6 @@ namespace IPS\discord;
 
 use Illuminate\Http\Client\ConnectionException;
 use IPS\discord\Api\Api;
-use IPS\discord\Exceptions\DiscordException;
 use IPS\discord\extensions\core\LoginHandler\Discord as DiscordHandler;
 use IPS\Login\Exception;
 use IPS\Login\Handler;
@@ -28,21 +27,14 @@ class Discord
 
     /**
      * @throws Throwable
-     * @throws DiscordException
-     * @throws ConnectionException
      */
     public static function getGuilds(): mixed
     {
         $api = new Api;
-        $response = $api->asBot()->request(
+
+        return $api->asBot()->request(
             url: 'users/@me/guilds'
         );
-
-        if (blank($response)) {
-            return null;
-        }
-
-        return $response;
     }
 
     public static function getProfile(?Member $member = null, ?string $key = null, mixed $default = null): string|array|null

@@ -2,6 +2,7 @@
 
 $lang = [
     '__app_discord' => 'Discord',
+    '__app_discord_description' => 'Keep your Discord and Invision Community in sync.',
 
     'Discord_info' => 'Enter your Discord OAuth 2.0 client information.',
 

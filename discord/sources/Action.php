@@ -90,7 +90,7 @@ class Action
 
         $response = Guild::updateMember($member, $data);
 
-        if (blank($response)) {
+        if (is_null($response)) {
             return false;
         }
 

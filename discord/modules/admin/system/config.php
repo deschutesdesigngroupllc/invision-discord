@@ -441,7 +441,7 @@ HTML);
                             }
 
                             // Get their name
-                            $name = data_get($user, 'nick', data_get($user, 'user.username'));
+                            $name = data_get($user, 'user.global_name', data_get($user, 'user.username'));
 
                             // Get their current rules and roles they should have based on the groups they are assigned
                             $existingRoles = data_get($user, 'roles', []) ?? [];

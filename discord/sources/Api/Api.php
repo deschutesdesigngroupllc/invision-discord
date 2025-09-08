@@ -36,7 +36,7 @@ class Api
     /**
      * @throws Throwable
      */
-    public function request(string $url, string $method = 'GET', array $body = [], ?array $query = null, bool $mergeMemberAccessToken = false): mixed
+    public function request(string $url, string $method = 'GET', array $body = [], ?array $query = null, bool $mergeMemberAccessToken = false): ?array
     {
         return $this->withRateLimitHandler(function () use ($url, $method, $body, $query, $mergeMemberAccessToken) {
             $accessTokenType = match (true) {
@@ -124,7 +124,7 @@ class Api
             }
 
             if ($response->successful() && blank($data)) {
-                $data = true;
+                $data = [];
             }
 
             return $data;

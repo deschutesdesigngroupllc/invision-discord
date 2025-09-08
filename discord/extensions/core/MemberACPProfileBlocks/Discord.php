@@ -55,7 +55,7 @@ class Discord extends Block
         }
 
         return (string) Theme::i()->getTemplate('memberprofile', 'discord', 'admin')->discord(
-            nick: data_get($member, 'nick') ?? 'Not In Server',
+            nick: data_get($member, 'user.global_name') ?? 'Not In Server',
             id: data_get($member, 'user.id') ?? 'Not In Server',
             member: $this->member,
             invite: $invite->id ?? null,
