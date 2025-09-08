@@ -3,9 +3,13 @@
 namespace IPS\discord\Api;
 
 use IPS\Settings;
+use Throwable;
 
 class Admin extends Api
 {
+    /**
+     * @throws Throwable
+     */
     public static function getAuditLog(?string $id = null)
     {
         $gid = $id ?? Settings::i()->discord_server;
