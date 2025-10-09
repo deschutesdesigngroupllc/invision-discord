@@ -17,7 +17,7 @@ class Utils
         };
 
         if ($result instanceof Member) {
-            return Discord::getProfile($member, 'id');
+            return Discord::getId($member);
         }
 
         return $result;

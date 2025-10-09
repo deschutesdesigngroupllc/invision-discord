@@ -27,7 +27,7 @@ class Api
 
     protected ?string $botToken = null;
 
-    protected Member $member;
+    protected ?Member $member = null;
 
     private bool $requestAsBot = false;
 

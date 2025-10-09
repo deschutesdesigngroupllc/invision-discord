@@ -196,7 +196,7 @@ class invite extends Controller
             throw new DiscordException($this->member->language()->addToStack('discord_error_must_be_logged_in'));
         }
 
-        if (blank(Discord::getProfile($this->member))) {
+        if (! Discord::hasLinkedAccount($this->member)) {
             throw new DiscordException($this->member->language()->addToStack('discord_error_logged_in_with_discord', true, [
                 'sprintf' => Settings::i()->board_name ?? 'the website',
             ]));
