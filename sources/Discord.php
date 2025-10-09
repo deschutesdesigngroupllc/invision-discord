@@ -37,10 +37,8 @@ class Discord
         );
     }
 
-    public static function getProfile(?Member $member = null, ?string $key = null, mixed $default = null): string|array|null
+    public static function getId(Member $member): ?string
     {
-        $member = $member ?? Member::loggedIn();
-
         $handler = Discord::handler();
 
         if (blank($handler)) {
@@ -48,20 +46,27 @@ class Discord
         }
 
         try {
-            $profile = $handler->userDiscordAccount($member);
+            return data_get($handler->link($member), 'token_identifier');
         } catch (Exception $e) {
             return null;
         }
+    }
 
-        if (blank($profile)) {
-            return null;
+    public static function hasLinkedAccount(Member $member): bool
+    {
+        $handler = Discord::handler();
+
+        if (blank($handler)) {
+            return false;
         }
 
-        if (filled($key) && isset($profile[$key])) {
-            return data_get($profile, $key, value($default));
+        try {
+            $link = $handler->link($member);
+        } catch (Exception $e) {
+            return false;
         }
 
-        return $profile;
+        return filled($link);
     }
 
     /**
@@ -92,7 +97,7 @@ class Discord
     public static function enabledForMember(Member $member): bool
     {
         return Discord::enabled()
-            && filled(Discord::getProfile($member));
+            && filled(Discord::hasLinkedAccount($member));
     }
 
     public static function handler(): ?DiscordHandler
