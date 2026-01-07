@@ -5,6 +5,7 @@ namespace IPS\discord;
 use Illuminate\Http\Client\ConnectionException;
 use IPS\Db;
 use IPS\discord\Api\Guild;
+use IPS\discord\sources\Api\Channel;
 use IPS\Member;
 use IPS\Settings;
 use Throwable;
@@ -158,5 +159,17 @@ class Action
         ], true);
 
         return true;
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public static function message(string $channelId, ?string $message = null, array $embeds = []): void
+    {
+        Channel::createMessage(
+            channelId: $channelId,
+            message: $message,
+            embeds: $embeds
+        );
     }
 }

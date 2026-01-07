@@ -17,6 +17,9 @@
         },
         "audit": {
             "audit_manage": "audit_manage"
+        },
+        "notifications": {
+            "notifications_manage": "notifications_manage"
         }
     }
 }

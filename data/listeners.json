@@ -3,5 +3,20 @@
         "type": "MemberListenerType",
         "classname": "IPS\\discord\\listeners\\Member",
         "extends": "IPS\\Member"
+    },
+    "Topic": {
+        "type": "ContentListenerType",
+        "classname": "IPS\\discord\\listeners\\Topic",
+        "extends": "IPS\\forums\\Topic"
+    },
+    "Post": {
+        "type": "ContentListenerType",
+        "classname": "IPS\\discord\\listeners\\Post",
+        "extends": "IPS\\forums\\Topic\\Post"
+    },
+    "Event": {
+        "type": "ContentListenerType",
+        "classname": "IPS\\discord\\listeners\\Event",
+        "extends": "IPS\\calendar\\Event"
     }
 }

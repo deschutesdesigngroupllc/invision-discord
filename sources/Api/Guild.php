@@ -27,6 +27,21 @@ class Guild extends Api
     /**
      * @throws Throwable
      */
+    public static function getChannels(?string $id = null, ?array $query = null)
+    {
+        $gid = $id ?? Settings::i()->discord_server;
+
+        $api = new Api;
+
+        return $api->asBot()->request(
+            url: "guilds/$gid/channels",
+            query: $query
+        );
+    }
+
+    /**
+     * @throws Throwable
+     */
     public static function getRoles(?string $id = null, bool $includeManaged = false): ?array
     {
         $gid = $id ?? Settings::i()->discord_server;
