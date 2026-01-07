@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <language>
- <app key="discord" version="10031">
+ <app key="discord" version="10032">
   <word key="__app_discord" js="0">Discord</word>
   <word key="__app_discord_description" js="0">Keep your Discord and Invision Community in sync.</word>
   <word key="Discord_info" js="0">Enter your Discord OAuth 2.0 client information.</word>
