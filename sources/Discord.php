@@ -97,7 +97,7 @@ class Discord
     public static function enabledForMember(Member $member): bool
     {
         return Discord::enabled()
-            && filled(Discord::hasLinkedAccount($member));
+            && Discord::hasLinkedAccount($member);
     }
 
     public static function handler(): ?DiscordHandler
