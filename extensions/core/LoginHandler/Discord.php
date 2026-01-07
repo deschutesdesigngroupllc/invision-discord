@@ -206,6 +206,8 @@ class Discord extends Handler\OAuth2
         Context::i()->process("HANDLER COMPLETE LINK: Syncing $member->name's account.", function () use ($member) {
             if (Action::canPerformAction($member)) {
                 Action::sync($member);
+            } else if (Settings::i()->discord_automation_sync_add_guests) {
+                Action::add($member);
             }
         });
     }
